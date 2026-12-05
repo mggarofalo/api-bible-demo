@@ -80,11 +80,10 @@ export const VerseContentSection = async ({
     const bible = findBible(bibleId);
     return bible ? `${bible.name} (${bible.abbreviation})` : bibleId;
   };
-  //The language of a parallel's Bible. The page gives the language of its own Bible.
-  const parallelLanguage = (bibleId: string) => {
-    const bible = findBible(bibleId);
-    return bible ? contentLanguage(bible) : undefined;
-  };
+  //The language of a parallel's Bible (not known for a Bible that is not in the list).
+  //The page gives the language of its own Bible.
+  const parallelLanguage = (bibleId: string) =>
+    contentLanguage(findBible(bibleId) ?? {});
 
   return (
     <>

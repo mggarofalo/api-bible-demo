@@ -40,11 +40,11 @@ describe("contentLanguage", () => {
     expect(of("eng", "Latn", null).dir).toBe("auto");
   });
 
-  it("sets no lang, and lets the browser find the direction, for a Bible with no language data", () => {
-    expect(contentLanguage({})).toEqual({ dir: "auto" });
+  it("marks the language as not known, and lets the browser find the direction, for a Bible with no language data", () => {
+    expect(contentLanguage({})).toEqual({ lang: "", dir: "auto" });
   });
 
-  it("gives no lang for a code that is not a valid language tag", () => {
-    expect(of("not a code", "Latn", "LTR")).toEqual({ lang: undefined, dir: "ltr" });
+  it("marks the language as not known for a code that is not a valid language tag", () => {
+    expect(of("not a code", "Latn", "LTR")).toEqual({ lang: "", dir: "ltr" });
   });
 });

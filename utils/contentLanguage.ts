@@ -5,7 +5,8 @@ import type { Bible } from "@americanbible/api-bible-sdk";
  * Spread onto the element that wraps the content: `<p {...contentLanguage(bible)}>`.
  */
 export type ContentLanguage = {
-  lang?: string;
+  /** BCP 47 tag, or "" when the language is not known (HTML's value for an unknown language) */
+  lang: string;
   dir: "ltr" | "rtl" | "auto";
 };
 
@@ -18,6 +19,10 @@ export type ContentLanguage = {
  * `Intl.getCanonicalLocales` performs that mapping. A script subtag (`sr-Latn`) is only
  * added when the Bible's script differs from the language's usual script.
  *
+ * When the language is not known (no language data, or a code that is not valid), `lang`
+ * is "", HTML's value for an unknown language. Without it, the content would inherit
+ * `lang="en"` from the page and a screen reader would read it as English.
+ *
  * The UI around this content is English, so the root `<html lang="en">` is unchanged.
  */
 export function contentLanguage({
@@ -25,9 +30,9 @@ export function contentLanguage({
 }: {
   language?: Pick<Bible["language"], "id" | "scriptCode" | "scriptDirection">;
 }): ContentLanguage {
-  //A Bible without language data: let the browser find the direction, and set no language
+  //A Bible without language data: the language is not known, and the browser finds the direction
   if (!language) {
-    return { dir: "auto" };
+    return { lang: UNKNOWN, dir: "auto" };
   }
   return {
     lang: languageTag(language.id, language.scriptCode),
@@ -35,13 +40,16 @@ export function contentLanguage({
   };
 }
 
+//HTML's `lang` value for text whose language is not known
+const UNKNOWN = "";
+
 function languageTag(iso6393: string, scriptCode?: string | null) {
   let tag: string;
   try {
     [tag] = Intl.getCanonicalLocales(iso6393);
   } catch {
-    //An invalid tag is worse than none: leave `lang` unset so the content inherits
-    return undefined;
+    //A code that is not a valid tag: the language is not known
+    return UNKNOWN;
   }
   return scriptCode ? withScript(tag, scriptCode) : tag;
 }

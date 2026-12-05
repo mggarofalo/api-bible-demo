@@ -205,7 +205,8 @@ describe("VerseContentSection", () => {
     expect(main).toHaveAttribute("lang", "he");
     expect(spanish).toHaveAttribute("lang", "es");
     expect(spanish).toHaveAttribute("dir", "ltr");
-    expect(unknown).not.toHaveAttribute("lang");
+    //A Bible that is not in the list: its language is not known, so not the page's English
+    expect(unknown).toHaveAttribute("lang", "");
     const titles = screen.getAllByRole("heading", { level: 3 });
     expect(titles[0]).toHaveAttribute("lang", "he");
     expect(titles[1]).toHaveAttribute("lang", "es");
