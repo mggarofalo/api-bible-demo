@@ -24,6 +24,10 @@ describe("contentLanguage", () => {
     expect(of(id, script, "LTR").lang).toBe(lang);
   });
 
+  it("keeps the language when the script code is not valid", () => {
+    expect(of("srp", "Latin", "LTR")).toEqual({ lang: "sr", dir: "ltr" });
+  });
+
   it("uses the language alone when the script is not known", () => {
     expect(of("eng", null, "LTR")).toEqual({ lang: "en", dir: "ltr" });
   });

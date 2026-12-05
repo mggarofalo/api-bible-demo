@@ -36,17 +36,25 @@ export function contentLanguage({
 }
 
 function languageTag(iso6393: string, scriptCode?: string | null) {
+  let tag: string;
   try {
-    const [tag] = Intl.getCanonicalLocales(iso6393);
-    if (!scriptCode) {
-      return tag;
-    }
-    const usualScript = new Intl.Locale(tag).maximize().script;
-    const withScript = new Intl.Locale(tag, { script: scriptCode });
-    return withScript.script === usualScript ? tag : withScript.toString();
+    [tag] = Intl.getCanonicalLocales(iso6393);
   } catch {
     //An invalid tag is worse than none: leave `lang` unset so the content inherits
     return undefined;
+  }
+  return scriptCode ? withScript(tag, scriptCode) : tag;
+}
+
+//Adds the script subtag when the script is not the usual one of the language. A script
+//code that is not valid (for example "Latin") gives the tag without a script.
+function withScript(tag: string, scriptCode: string) {
+  try {
+    const usualScript = new Intl.Locale(tag).maximize().script;
+    const locale = new Intl.Locale(tag, { script: scriptCode });
+    return locale.script === usualScript ? tag : locale.toString();
+  } catch {
+    return tag;
   }
 }
 
