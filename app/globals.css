@@ -140,6 +140,15 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /*
+   * A spinner is the only sign that the demo is still working (loading a page, sending a
+   * request), so a stopped one would look like a finished task. Spinners keep turning,
+   * at half the usual speed. They are small and turn in place, with no movement across the page.
+   */
+  .animate-spin {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 /* When the sidebar is pinned, keep the page in the center of the space that remains */
