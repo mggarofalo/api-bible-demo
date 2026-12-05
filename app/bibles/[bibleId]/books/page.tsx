@@ -1,3 +1,4 @@
+import { formatCount } from "@/utils/format";
 import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
@@ -76,7 +77,9 @@ export default async function BooksListPage(props: BooksListPageProps) {
           ),
           href: `/bibles/${bibleId}/books/${book.id}`,
           //The chapters are in the response only if a query parameter asks for them
-          info: book.chapters ? `${book.chapters.length} chapters` : undefined,
+          info: book.chapters
+            ? formatCount(book.chapters.length, { one: "chapter", other: "chapters" })
+            : undefined,
         }))}
       />
     </Page>

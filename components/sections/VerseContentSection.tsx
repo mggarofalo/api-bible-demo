@@ -1,3 +1,4 @@
+import { formatCount } from "@/utils/format";
 import { getBibles } from "@/utils/getDemoBible";
 import { ContentLanguage, contentLanguage } from "@/utils/contentLanguage";
 import { Chapter, Section, Verse } from "@americanbible/api-bible-sdk";
@@ -90,9 +91,12 @@ export const VerseContentSection = async ({
       <div className="w-full h-12" />
       <div className="flex items-end gap-3 border-line border-b-[1px] px-3 sm:px-8 sticky top-[-1px] bg-white">
         <h3 className="folder-tab text-xl font-bold px-4 py-2">{title}</h3>
-        <h5 className="folder-tab text-lg px-4 py-2">
-          {verseCount} {verseCount === 1 ? "Verse" : "Verses"}
-        </h5>
+        {/* A passage can come without a count */}
+        {verseCount !== undefined && (
+          <h5 className="folder-tab text-lg px-4 py-2">
+            {formatCount(verseCount, { one: "Verse", other: "Verses" })}
+          </h5>
+        )}
         {!!linkBase && (
           <>
             <div className="grow" />

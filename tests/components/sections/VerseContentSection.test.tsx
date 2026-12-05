@@ -48,6 +48,16 @@ describe("VerseContentSection", () => {
     expect(screen.getByText("0 Verses")).toBeInTheDocument();
   });
 
+  it("groups the digits of a large verse count", async () => {
+    await show({ verseContent: make("x", { verseCount: 1234 }) });
+    expect(screen.getByText("1,234 Verses")).toBeInTheDocument();
+  });
+
+  it("shows no verse count when the API gives none", async () => {
+    await show({ verseContent: make("x", { verseCount: undefined }) });
+    expect(screen.queryByText(/^\d.* Verses?$/)).toBeNull();
+  });
+
   it("renders HTML content that starts with spaces and a line break as markup", async () => {
     const container = await show({
       verseContent: make('\n  <p class="p"><span>In the beginning</span></p>'),

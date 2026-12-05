@@ -1,3 +1,4 @@
+import { formatNumber, formatNumberRange, pluralForm } from "@/utils/format";
 import { contentLanguage } from "@/utils/contentLanguage";
 import { Code } from "@/components/InfoText";
 import { PrevNextLinks } from "@/components/PrevNextLinks";
@@ -28,6 +29,8 @@ type SearchPageProps = {
 
 //Example queries, shown as buttons
 const EXAMPLES = ["Aaron", "l?ve", "wo*d", "John 3:16-19"];
+
+const RESULT = { one: "Result", other: "Results" };
 
 /**
  * Search page. Searches the Bible for the `query` in the URL of the page, and lists the results.
@@ -133,15 +136,16 @@ export default async function SearchPage(props: SearchPageProps) {
               </p>
               {passages.length ? (
                 <p>
-                  Results: <b>{passages.length}</b>.
+                  {pluralForm(passages.length, RESULT)}:{" "}
+                  <b>{formatNumber(passages.length)}</b>.
                 </p>
               ) : verses.length ? (
                 <p>
-                  Results{" "}
+                  {pluralForm(total, RESULT)}{" "}
                   <b>
-                    {offset + 1}-{Math.min(total, offset + limit)}
+                    {formatNumberRange(offset + 1, Math.min(total, offset + limit))}
                   </b>{" "}
-                  of <b>{total}</b>.
+                  of <b>{formatNumber(total)}</b>.
                 </p>
               ) : (
                 <p>No results.</p>

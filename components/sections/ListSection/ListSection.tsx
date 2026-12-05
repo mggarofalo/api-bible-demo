@@ -1,3 +1,4 @@
+import { formatNumber } from "@/utils/format";
 import { ListItem, ListItemProps } from "./ListItem";
 
 type ListProps = {
@@ -22,7 +23,7 @@ export const ListSection = ({
             {title}
           </h3>
           <h5 className="folder-tab text-lg px-4 py-2">
-            {items.length}
+            {formatNumber(items.length)}
           </h5>
         </div>
       )}
