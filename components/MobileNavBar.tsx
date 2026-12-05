@@ -24,13 +24,15 @@ export const MobileNavbar = ({ children }: MobileNavbarProps) => {
     setIsOpened(!isOpened);
   };
 
-  //Escape closes the open menu, and puts the focus back on the button
+  //Escape closes the open menu, and puts the focus back on the button. A control in the
+  //menu that handles Escape itself (a drop-down list that closes) cancels the event, so
+  //that Escape closes only the control.
   useEffect(() => {
     if (!isOpened) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented) {
         document.body.style.overflowY = "auto";
         setIsOpened(false);
         buttonRef.current?.focus();

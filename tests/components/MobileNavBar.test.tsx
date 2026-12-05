@@ -110,4 +110,26 @@ describe("MobileNavbar", () => {
     expect(document.body.style.overflowY).toBe("auto");
     expect(screen.getByRole("button", { name: "Open the menu" })).toHaveFocus();
   });
+
+  it("leaves the menu open when a control in it handles Escape", async () => {
+    const user = userEvent.setup();
+    //A control that closes itself on Escape, as the drop-down lists do
+    render(
+      <MobileNavbar>
+        <input
+          aria-label="Filter"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") event.preventDefault();
+          }}
+        />
+      </MobileNavbar>,
+    );
+    await user.click(screen.getByRole("button", { name: "Open the menu" }));
+    await user.click(screen.getByRole("textbox", { name: "Filter" }));
+
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("textbox", { name: "Filter" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Close the menu" })).toBeInTheDocument();
+    expect(document.body.style.overflowY).toBe("hidden");
+  });
 });
