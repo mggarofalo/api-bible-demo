@@ -94,7 +94,8 @@ describe("EndpointNav", () => {
   it("names the row Bible when the Bible is not in the list", () => {
     setRoute("/bibles/bible1");
     renderNav([]);
-    expect(screen.getByText("Bible", { selector: "span.text-zinc-500" })).toBeInTheDocument();
+    //The row name is a span in the grid cell
+    expect(screen.getByText("Bible", { selector: "span.text-zinc-500 > span" })).toBeInTheDocument();
   });
 
   it("adds the book links on a book page", () => {

@@ -103,14 +103,17 @@ export default async function BiblesPage(props: BiblesPageProps) {
         filterLabel="Filter by name, abbreviation, language or ID"
         items={bibles.map((bible) => ({
           title: (
-            <p {...contentLanguage(bible)}>
-              {/* The key stops a React warning. This title goes from the server to a
-                  client component, and React then sees the children of <p> as a list. */}
-              <span key="name" className="font-bold">
-                {bible.name}
-              </span>{" "}
-              (
-              {bible.abbreviation})
+            <p>
+              {/* Inline, so that a right-to-left name does not align right in the list row */}
+              <span {...contentLanguage(bible)}>
+                {/* The key stops a React warning. This title goes from the server to a
+                    client component, and React then sees the children of <span> as a list. */}
+                <span key="name" className="font-bold">
+                  {bible.name}
+                </span>{" "}
+                (
+                {bible.abbreviation})
+              </span>
             </p>
           ),
           href: `/bibles/${bible.id}`,

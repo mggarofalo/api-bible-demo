@@ -49,6 +49,9 @@ describe("HeaderSection", () => {
     const name = screen.getByText("World English Bible (WEB)");
     expect(name).toHaveAttribute("lang", "he");
     expect(name).toHaveAttribute("dir", "rtl");
+    //Inline: the paragraph around it keeps the English UI's alignment
+    expect(name.tagName).toBe("SPAN");
+    expect(name.parentElement).not.toHaveAttribute("dir");
   });
 
   it("shows the route for a page without a Bible when route is set", () => {

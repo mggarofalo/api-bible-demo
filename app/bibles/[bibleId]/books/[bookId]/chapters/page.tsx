@@ -51,8 +51,11 @@ export default async function ChaptersListPage(props: ChaptersListPageProps) {
         title="Chapters"
         items={chapters.map((chapter) => ({
           title: (
-            <p className="font-bold" {...language}>
-              {book.name} {chapter.number}
+            <p className="font-bold">
+              {/* Inline, so that a right-to-left name does not align right in the list row */}
+              <span {...language}>
+                {book.name} {chapter.number}
+              </span>
             </p>
           ),
           info: chapter.id,

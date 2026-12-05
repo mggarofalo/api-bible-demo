@@ -49,8 +49,9 @@ export default async function VersesListPage(props: VersesListPageProps) {
         title="Verses"
         items={verses.map((verse) => ({
           title: (
-            <p className="font-bold" {...language}>
-              {verse.reference}
+            <p className="font-bold">
+              {/* Inline, so that a right-to-left reference does not align right in the list row */}
+              <span {...language}>{verse.reference}</span>
             </p>
           ),
           info: verse.id,

@@ -112,9 +112,9 @@ export const VerseContentSection = async ({
         {!!parallels.length && (
           <h3
             className="px-4 pt-4 text-sm font-bold"
-            {...language}
           >
-            {bibleName(verseContent.bibleId)}
+            {/* Inline, so that a right-to-left name does not align right; the content below does */}
+            <span {...language}>{bibleName(verseContent.bibleId)}</span>
           </h3>
         )}
         <ContentBlock content={content} language={language} />
@@ -122,9 +122,10 @@ export const VerseContentSection = async ({
           <div key={parallel.bibleId} className="border-line border-t-[1px]">
             <h3
               className="px-4 pt-4 text-sm font-bold"
-              {...parallelLanguage(parallel.bibleId)}
             >
-              {bibleName(parallel.bibleId)}
+              <span {...parallelLanguage(parallel.bibleId)}>
+                {bibleName(parallel.bibleId)}
+              </span>
             </h3>
             <ContentBlock
               content={parallel.content}

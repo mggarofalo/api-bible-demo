@@ -44,8 +44,11 @@ export const HeaderSection = ({
           <BibleBreadcrumbs fallback={<Breadcrumbs items={breadcrumbs} />} />
           {route && <RouteHero />}
           {!!bible && (
-            <p className="mt-2 text-zinc-500" {...contentLanguage(bible)}>
-              {bible.name} ({bible.abbreviation})
+            <p className="mt-2 text-zinc-500">
+              {/* Inline, so that a right-to-left name does not align right in the English UI */}
+              <span {...contentLanguage(bible)}>
+                {bible.name} ({bible.abbreviation})
+              </span>
             </p>
           )}
           {!!title &&

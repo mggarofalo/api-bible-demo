@@ -182,12 +182,15 @@ export default async function SearchPage(props: SearchPageProps) {
               hideHeader
               items={passages.map((passage) => ({
                 title: (
-                  <div className="flex flex-col pb-2" {...language}>
+                  //The reference is inline, so it stays at the start of the English list row.
+                  //The scripture below is a block in its own direction.
+                  <div className="flex flex-col pb-2">
                     <p className="text-sm">
-                      <b>{passage.reference}</b>
+                      <b {...language}>{passage.reference}</b>
                     </p>
                     <div
                       className="scripture-styles"
+                      {...language}
                       dangerouslySetInnerHTML={{ __html: passage.content ?? "" }}
                     />
                   </div>
@@ -202,9 +205,11 @@ export default async function SearchPage(props: SearchPageProps) {
               hideHeader
               items={verses.map((verse) => ({
                 title: (
-                  <div className="flex flex-col pb-2" {...language}>
-                    <b className="text-sm">{verse.reference}</b>
-                    <p>{verse.text}</p>
+                  <div className="flex flex-col pb-2">
+                    <p className="text-sm">
+                      <b {...language}>{verse.reference}</b>
+                    </p>
+                    <p {...language}>{verse.text}</p>
                   </div>
                 ),
                 info: verse.id,

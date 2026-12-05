@@ -226,9 +226,9 @@ export const Combobox = ({
           >
             <p
               className={`text-sm ${option.id === value ? "font-bold" : ""}`}
-              {...option.language}
             >
-              {option.label}
+              {/* Inline, so that a right-to-left label does not align right in the list */}
+              <span {...option.language}>{option.label}</span>
             </p>
             {!!option.detail && (
               <p

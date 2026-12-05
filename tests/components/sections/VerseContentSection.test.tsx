@@ -207,8 +207,10 @@ describe("VerseContentSection", () => {
     expect(spanish).toHaveAttribute("dir", "ltr");
     //A Bible that is not in the list: its language is not known, so not the page's English
     expect(unknown).toHaveAttribute("lang", "");
+    //The names are inline in the headings, so the headings keep the English UI's alignment
     const titles = screen.getAllByRole("heading", { level: 3 });
-    expect(titles[0]).toHaveAttribute("lang", "he");
-    expect(titles[1]).toHaveAttribute("lang", "es");
+    expect(titles[0]).not.toHaveAttribute("dir");
+    expect(titles[0].firstElementChild).toHaveAttribute("lang", "he");
+    expect(titles[1].firstElementChild).toHaveAttribute("lang", "es");
   });
 });

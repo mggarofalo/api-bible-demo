@@ -175,9 +175,9 @@ export const BibleSidebar = () => {
                       prefetch={false}
                       aria-current={currentPage(bookHref)}
                       className="grow py-2 pr-3"
-                      {...nav.language}
                     >
-                      {book.name}
+                      {/* Inline, so that a right-to-left name does not align right in the sidebar */}
+                      <span {...nav.language}>{book.name}</span>
                     </Link>
                   </div>
 

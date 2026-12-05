@@ -154,8 +154,9 @@ export const EndpointNav = () => {
     >
       {rows.map((row) => (
         <div key={row.name} className="contents">
-          <span className="text-zinc-500" {...row.language}>
-            {row.name}
+          {/* A grid cell, with the name inline in it, so that a right-to-left name does not align right */}
+          <span className="text-zinc-500">
+            <span {...row.language}>{row.name}</span>
           </span>
           <div className="flex flex-wrap gap-1.5">
             {row.links.map((link) => {

@@ -81,7 +81,10 @@ describe("language of Bible text in the navigation", () => {
     const user = userEvent.setup();
     withNav(<BibleSidebar />);
     await user.hover(screen.getByRole("button", { name: "Open the sidebar" }));
-    expectHebrew(await screen.findByRole("link", { name: "בראשית" }));
+    const link = await screen.findByRole("link", { name: "בראשית" });
+    //The name is inline in the link, so the link itself keeps the English UI's alignment
+    expect(link).not.toHaveAttribute("dir");
+    expectHebrew(within(link).getByText("בראשית"));
   });
 
   it("tags the reference text and the book options of the reference form", () => {
@@ -104,7 +107,10 @@ describe("language of Bible text in the navigation", () => {
     withNav(<BiblePicker />);
     await user.click(screen.getByRole("button", { name: "Bible: HEB" }));
     const list = screen.getByRole("listbox");
-    expectHebrew(within(list).getByText("תנ״ך"));
+    const name = within(list).getByText("תנ״ך");
+    expectHebrew(name);
+    //Inline: the option's paragraph keeps the list's alignment
+    expect(name.parentElement).not.toHaveAttribute("dir");
     expect(within(list).getByText("English Bible")).not.toHaveAttribute("lang");
   });
 });
