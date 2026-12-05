@@ -27,9 +27,9 @@ const Headers = ({ headers }: { headers: [string, string][] }) => (
 );
 
 const Label = ({ children }: { children: string }) => (
-  <h6 className="mt-4 first:mt-0 mb-1 text-xs font-bold uppercase text-zinc-500">
+  <h3 className="mt-4 first:mt-0 mb-1 text-xs font-bold uppercase text-zinc-500">
     {children}
-  </h6>
+  </h3>
 );
 
 /**

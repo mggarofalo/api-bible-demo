@@ -95,7 +95,7 @@ const ID_NAMES: Record<string, string> = {
 
 /**
  * Shows the route of the API endpoint that the current page calls, as the main heading
- * of the page. The routes of this application agree with the routes of the API, so the
+ * (the h1) of the page. The routes of this application agree with the routes of the API, so the
  * route comes from the URL of the page.
  *
  * Each word and each ID in the route has a dotted line below it. Move the pointer onto
@@ -115,7 +115,7 @@ export const RouteHero = () => {
     "break-all cursor-help outline-none border-b-[1px] border-dotted border-current";
 
   return (
-    <h3
+    <h1
       aria-label={`GET ${pathname}`}
       className="flex flex-wrap items-baseline font-mono text-base sm:text-lg font-bold"
     >
@@ -149,6 +149,6 @@ export const RouteHero = () => {
           </span>
         );
       })}
-    </h3>
+    </h1>
   );
 };

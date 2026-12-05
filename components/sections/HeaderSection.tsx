@@ -23,6 +23,9 @@ type HeaderProps = {
  *   - The name of the currently selected Bible, or a page title
  *   - Links to each endpoint that applies to the current location
  *   - Buttons for related pages (if provided)
+ *
+ * The route, or the title on a page without the route, is the page's only h1, so the
+ * sections below start at h2.
  */
 export const HeaderSection = ({
   breadcrumbs = [],
@@ -49,7 +52,7 @@ export const HeaderSection = ({
             (route ? (
               <p className="mt-2 text-zinc-500">{title}</p>
             ) : (
-              <h3 className="text-2xl font-bold">{title}</h3>
+              <h1 className="text-2xl font-bold">{title}</h1>
             ))}
           {/* Links to each endpoint for the current location. Shows on the pages of a Bible only. */}
           {!!bible && <EndpointNav />}

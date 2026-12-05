@@ -90,12 +90,12 @@ export const VerseContentSection = async ({
     <>
       <div className="w-full h-12" />
       <div className="flex items-end gap-3 border-line border-b-[1px] px-3 sm:px-8 sticky top-[-1px] bg-white">
-        <h3 className="folder-tab text-xl font-bold px-4 py-2">{title}</h3>
+        <h2 className="folder-tab text-xl font-bold px-4 py-2">{title}</h2>
         {/* A passage can come without a count */}
         {verseCount !== undefined && (
-          <h5 className="folder-tab text-lg px-4 py-2">
+          <p className="folder-tab text-lg px-4 py-2">
             {formatCount(verseCount, { one: "Verse", other: "Verses" })}
-          </h5>
+          </p>
         )}
         {!!linkBase && (
           <>
@@ -111,22 +111,22 @@ export const VerseContentSection = async ({
       </div>
       <div className="w-full border-b-[1px]">
         {!!parallels.length && (
-          <h4
+          <h3
             className="px-4 pt-4 text-sm font-bold"
             {...language}
           >
             {bibleName(verseContent.bibleId)}
-          </h4>
+          </h3>
         )}
         <ContentBlock content={content} language={language} />
         {parallels.map((parallel) => (
           <div key={parallel.bibleId} className="border-line border-t-[1px]">
-            <h4
+            <h3
               className="px-4 pt-4 text-sm font-bold"
               {...parallelLanguage(parallel.bibleId)}
             >
               {bibleName(parallel.bibleId)}
-            </h4>
+            </h3>
             <ContentBlock
               content={parallel.content}
               language={parallelLanguage(parallel.bibleId)}

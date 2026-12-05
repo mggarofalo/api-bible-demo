@@ -24,7 +24,8 @@ describe("HeaderSection", () => {
         breadcrumbs={[{ title: "Home", href: "/" }, { title: "Bibles" }]}
       />,
     );
-    expect(screen.getByRole("heading", { name: "Bibles" })).toBeInTheDocument();
+    //The title is the h1 of a page without the route
+    expect(screen.getByRole("heading", { name: "Bibles", level: 1 })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
     expect(screen.queryByText("route hero")).toBeNull();
     expect(screen.queryByText("endpoint nav")).toBeNull();

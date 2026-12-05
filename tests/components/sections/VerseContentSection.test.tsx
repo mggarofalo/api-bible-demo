@@ -139,7 +139,7 @@ describe("VerseContentSection", () => {
   it("does not load the list of Bibles without parallels", async () => {
     await show({ verseContent: make("x") });
     expect(getBibles).not.toHaveBeenCalled();
-    expect(screen.queryByRole("heading", { level: 4 })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
   });
 
   it("shows each parallel under the name of its Bible", async () => {
@@ -156,7 +156,7 @@ describe("VerseContentSection", () => {
       }),
     });
     const titles = screen
-      .getAllByRole("heading", { level: 4 })
+      .getAllByRole("heading", { level: 3 })
       .map((h) => h.textContent);
     expect(titles).toEqual(["World English Bible (WEB)", "King James (KJV)", "zz"]);
     expect(container).toHaveTextContent("main text");
@@ -206,7 +206,7 @@ describe("VerseContentSection", () => {
     expect(spanish).toHaveAttribute("lang", "es");
     expect(spanish).toHaveAttribute("dir", "ltr");
     expect(unknown).not.toHaveAttribute("lang");
-    const titles = screen.getAllByRole("heading", { level: 4 });
+    const titles = screen.getAllByRole("heading", { level: 3 });
     expect(titles[0]).toHaveAttribute("lang", "he");
     expect(titles[1]).toHaveAttribute("lang", "es");
   });

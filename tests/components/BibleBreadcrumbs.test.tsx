@@ -189,8 +189,10 @@ describe("RouteHero", () => {
   it("shows the route of the page as a GET request", () => {
     navigation.pathname = `/bibles/${KJV}/verses/GEN.1.1`;
     render(<RouteHero />);
+    //The route is the h1 of the page
     const heading = screen.getByRole("heading", {
       name: `GET /bibles/${KJV}/verses/GEN.1.1`,
+      level: 1,
     });
     //Each part is a focusable span, before its tip
     const parts = Array.from(heading.querySelectorAll("[tabindex='0']")).map(

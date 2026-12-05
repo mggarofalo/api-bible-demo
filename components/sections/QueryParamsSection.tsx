@@ -121,7 +121,7 @@ export const QueryParamsSection = ({ params }: QueryParamsSectionProps) => {
     <div className="w-full flex items-stretch border-line border-b-[1px]">
       <Spacer />
       <div className="grow min-w-0 px-4 py-3">
-        <h6 className="flex items-center gap-2 mb-2 text-sm font-bold">
+        <h2 className="flex items-center gap-2 mb-2 text-sm font-bold">
           Query Parameters
           <button
             type="button"
@@ -132,7 +132,7 @@ export const QueryParamsSection = ({ params }: QueryParamsSectionProps) => {
             Defaults
           </button>
           {pending && <Loader size={14} className="animate-spin" />}
-        </h6>
+        </h2>
         <span id={sentTextId} className="sr-only">
           Sent in the request
         </span>

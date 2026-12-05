@@ -41,7 +41,9 @@ describe("InfoSection", () => {
   it("shows the endpoint summary, URL and description from the reference", () => {
     render(<InfoSection />);
     expect(findEndpoint).toHaveBeenCalledWith("/bibles");
-    expect(screen.getByRole("heading", { name: "List Bibles" })).toBeInTheDocument();
+    //An h2 that holds the button that collapses the card
+    const heading = screen.getByRole("heading", { name: "List Bibles", level: 2 });
+    expect(heading.firstElementChild?.tagName).toBe("BUTTON");
     expect(screen.getByText("https://rest.api.bible/v1/bibles")).toBeInTheDocument();
     expect(screen.getByText("all").tagName).toBe("B");
   });
