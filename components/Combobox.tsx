@@ -232,7 +232,8 @@ export const Combobox = ({
             </p>
             {!!option.detail && (
               <p
-                className={`text-xs ${index === activeIndex ? "text-zinc-200" : "text-zinc-500"}`}
+                //On the accent colour, zinc-200 is 4.07:1 in the light theme, under the 4.5:1 of WCAG AA
+                className={`text-xs ${index === activeIndex ? "text-white" : "text-zinc-500"}`}
               >
                 {option.detail}
               </p>

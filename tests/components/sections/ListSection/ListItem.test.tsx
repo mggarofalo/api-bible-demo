@@ -30,9 +30,9 @@ describe("ListItem", () => {
     expect(screen.getByRole("link")).toHaveAttribute("data-prefetch", "false");
   });
 
-  it("shows a default hint when there is no info", () => {
+  it("shows only the title when there is no info", () => {
     render(<ListItem title="Genesis" href="/x" />);
-    expect(screen.getByText("Click to open")).toBeInTheDocument();
+    expect(screen.getByRole("link")).toHaveTextContent(/^Genesis$/);
   });
 
   it("accepts an element as the title", () => {

@@ -96,9 +96,20 @@ html[data-help="collapsed"] .help-chevron {
 .folder-tab-link {
   --tab-color: color-mix(in srgb, var(--color-accent) 16%, var(--color-white));
 }
-.folder-tab-link:hover {
+.folder-tab-link:hover,
+.folder-tab-link:focus-visible {
   --tab-color: var(--color-accent);
   color: var(--color-white);
+}
+
+/*
+ * A visible focus ring on every control that the keyboard reaches. The accent colour has
+ * a contrast of more than 3:1 with the page in both themes. This rule is outside the
+ * layers, so it also shows on elements whose class turns the outline off.
+ */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 html,

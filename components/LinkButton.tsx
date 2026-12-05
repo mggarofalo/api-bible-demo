@@ -32,7 +32,7 @@ export const LinkButton = ({
       className={`flex gap-2 items-center justify-center px-4 py-2 ${
         tab
           ? "folder-tab folder-tab-link"
-          : "rounded bg-accent-soft hover:bg-accent hover:text-white border-accent"
+          : "rounded bg-accent-soft hover:bg-accent hover:text-white focus-visible:bg-accent focus-visible:text-white border-accent"
       } ${className ?? ""}`}
     >
       {children}
