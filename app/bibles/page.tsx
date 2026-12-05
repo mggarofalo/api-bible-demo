@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
@@ -26,6 +27,8 @@ import { cookies } from "next/headers";
 type BiblesPageProps = {
   searchParams: Promise<PageSearchParams>;
 };
+
+export const metadata: Metadata = { title: "Bibles" };
 
 /**
  * Bibles page of the application. Shows the list of Bibles that this application can access.

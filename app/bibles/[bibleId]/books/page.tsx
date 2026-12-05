@@ -1,3 +1,4 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
 import { formatCount } from "@/utils/format";
 import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
@@ -14,6 +15,12 @@ type BooksListPageProps = {
   params: Promise<{ bibleId: string }>;
   searchParams: Promise<PageSearchParams>;
 };
+
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: BooksListPageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId, "Books");
+}
 
 /**
  * Books list page. Renders the full list of books for a given Bible.

@@ -1,3 +1,4 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -11,6 +12,12 @@ type BookPageProps = {
   params: Promise<{ bibleId: string; bookId: string }>;
   searchParams: Promise<PageSearchParams>;
 };
+
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: BookPageProps) {
+  const { bibleId, bookId } = await props.params;
+  return bibleMetadata(bibleId, `Book ${bookId}`);
+}
 
 /**
  * Single book page. Renders resulting book content as JSON.

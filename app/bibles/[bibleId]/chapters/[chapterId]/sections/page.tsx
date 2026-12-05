@@ -1,3 +1,4 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
 import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
@@ -12,6 +13,12 @@ export const dynamic = "force-static";
 type SectionsListPageProps = {
   params: Promise<{ bibleId: string; chapterId: string }>;
 };
+
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: SectionsListPageProps) {
+  const { bibleId, chapterId } = await props.params;
+  return bibleMetadata(bibleId, `Sections in ${chapterId}`);
+}
 
 /**
  * Sections list page. Renders the full list of sections for the given chapter of the Bible.

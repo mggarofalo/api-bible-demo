@@ -1,3 +1,4 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
 import { formatNumber, formatNumberRange, pluralForm } from "@/utils/format";
 import { contentLanguage } from "@/utils/contentLanguage";
 import { Code } from "@/components/InfoText";
@@ -26,6 +27,12 @@ type SearchPageProps = {
   params: Promise<{ bibleId: string }>;
   searchParams: Promise<PageSearchParams>;
 };
+
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: SearchPageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId, "Search");
+}
 
 //Example queries, shown as buttons
 const EXAMPLES = ["Aaron", "l?ve", "wo*d", "John 3:16-19"];

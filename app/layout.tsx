@@ -31,7 +31,11 @@ const ubuntu = Ubuntu({
 const fontFamily = `${ubuntu.style.fontFamily}, sans-serif`;
 
 export const metadata: Metadata = {
-  title: "API.Bible Demo",
+  title: {
+    default: "API.Bible Demo",
+    //Pages set their own title, e.g. "Books · KJV | API.Bible Demo"
+    template: "%s | API.Bible Demo",
+  },
   description: "API.Bible NextJS Demo Application",
   icons: {
     icon: [
