@@ -1,7 +1,6 @@
 import { getBibles } from "@/utils/getDemoBible";
 import { Chapter, Section, Verse } from "@americanbible/api-bible-sdk";
-import { ArrowLeftCircle, ArrowRightCircle } from "lucide-react";
-import { LinkButton } from "../LinkButton";
+import { PrevNextLinks } from "../PrevNextLinks";
 
 type Content = Verse["content"];
 
@@ -75,46 +74,12 @@ export const VerseContentSection = async ({
         {!!linkBase && (
           <>
             <div className="grow" />
-            {!!previous?.id && (
-              <>
-                <LinkButton
-                  tab
-                  className="sm:hidden"
-                  href={`${linkBase}/${previous.id}${query}`}
-                  title=""
-                >
-                  <ArrowLeftCircle size={16} aria-hidden="true" />
-                  {/* The name of the link for a screen reader, the same as the text link */}
-                  <span className="sr-only">Previous</span>
-                </LinkButton>
-                <LinkButton
-                  tab
-                  className="hidden sm:flex"
-                  href={`${linkBase}/${previous.id}${query}`}
-                  title="Previous"
-                />
-              </>
-            )}
-            {!!next?.id && (
-              <>
-                <LinkButton
-                  tab
-                  className="sm:hidden"
-                  href={`${linkBase}/${next.id}${query}`}
-                  title=""
-                >
-                  <ArrowRightCircle size={16} aria-hidden="true" />
-                  {/* The name of the link for a screen reader, the same as the text link */}
-                  <span className="sr-only">Next</span>
-                </LinkButton>
-                <LinkButton
-                  tab
-                  className="hidden sm:flex"
-                  href={`${linkBase}/${next.id}${query}`}
-                  title="Next"
-                />
-              </>
-            )}
+            <PrevNextLinks
+              previousHref={
+                previous?.id ? `${linkBase}/${previous.id}${query}` : undefined
+              }
+              nextHref={next?.id ? `${linkBase}/${next.id}${query}` : undefined}
+            />
           </>
         )}
       </div>

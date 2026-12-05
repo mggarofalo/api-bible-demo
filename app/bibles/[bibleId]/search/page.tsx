@@ -1,5 +1,5 @@
 import { Code } from "@/components/InfoText";
-import { LinkButton } from "@/components/LinkButton";
+import { PrevNextLinks } from "@/components/PrevNextLinks";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -18,7 +18,7 @@ import {
   toQueryString,
 } from "@/utils/queryParams";
 import { SearchParams } from "@americanbible/api-bible-sdk";
-import { ArrowLeftCircle, ArrowRightCircle, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 type SearchPageProps = {
   params: Promise<{ bibleId: string }>;
@@ -147,42 +147,18 @@ export default async function SearchPage(props: SearchPageProps) {
             </div>
 
             <div className="grow" />
-            {start > 0 && !passages.length && (
-              <>
-                <LinkButton
-                  tab
-                  className="sm:hidden"
-                  href={offsetHref(Math.max(0, start - limit))}
-                  title=""
-                >
-                  <ArrowLeftCircle size={16} />
-                </LinkButton>
-                <LinkButton
-                  tab
-                  className="hidden sm:flex"
-                  href={offsetHref(Math.max(0, start - limit))}
-                  title="Previous"
-                />
-              </>
-            )}
-            {offset + verses.length < total && (
-              <>
-                <LinkButton
-                  tab
-                  className="sm:hidden"
-                  href={offsetHref(start + limit)}
-                  title=""
-                >
-                  <ArrowRightCircle size={16} />
-                </LinkButton>
-                <LinkButton
-                  tab
-                  className="hidden sm:flex"
-                  href={offsetHref(start + limit)}
-                  title="Next"
-                />
-              </>
-            )}
+            <PrevNextLinks
+              previousHref={
+                start > 0 && !passages.length
+                  ? offsetHref(Math.max(0, start - limit))
+                  : undefined
+              }
+              nextHref={
+                offset + verses.length < total
+                  ? offsetHref(start + limit)
+                  : undefined
+              }
+            />
           </div>
           <div className="flex border-b-[1px]">
             <Spacer />
