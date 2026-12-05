@@ -104,8 +104,24 @@ html[data-help="collapsed"] .help-chevron {
 html,
 body {
   height: 100%;
-  scroll-behavior: smooth !important;
   overflow-x: hidden;
+}
+
+/* Motion only for users who have not asked the system for less of it */
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  body {
+    scroll-behavior: smooth !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* When the sidebar is pinned, keep the page in the center of the space that remains */
