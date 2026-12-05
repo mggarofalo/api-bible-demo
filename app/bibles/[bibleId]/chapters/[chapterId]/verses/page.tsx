@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -22,6 +23,7 @@ export default async function VersesListPage(props: VersesListPageProps) {
 
   //Get this bible from the list of bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
+  const language = contentLanguage(bible);
   //Fetch full list of verses for the given chapter from the `/bibles/{bibleId}/chapters/{chapterId}/verses` endpoint
   const {
     data: verses,
@@ -39,7 +41,11 @@ export default async function VersesListPage(props: VersesListPageProps) {
       <ListSection
         title="Verses"
         items={verses.map((verse) => ({
-          title: <p className="font-bold">{verse.reference}</p>,
+          title: (
+            <p className="font-bold" {...language}>
+              {verse.reference}
+            </p>
+          ),
           info: verse.id,
           href: `/bibles/${bibleId}/verses/${verse.id}`,
         }))}

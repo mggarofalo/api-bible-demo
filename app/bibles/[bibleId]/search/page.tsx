@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Code } from "@/components/InfoText";
 import { PrevNextLinks } from "@/components/PrevNextLinks";
 import { Page } from "@/components/Page";
@@ -77,6 +78,7 @@ export default async function SearchPage(props: SearchPageProps) {
 
   //Get this bible from the list of bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
+  const language = contentLanguage(bible);
   //Execute a search with the given query using the `/bibles/{bibleId}/search?query={query}` endpoint.
   //The API does not accept a search without a query.
   const search = query
@@ -169,7 +171,7 @@ export default async function SearchPage(props: SearchPageProps) {
               hideHeader
               items={passages.map((passage) => ({
                 title: (
-                  <div className="flex flex-col pb-2">
+                  <div className="flex flex-col pb-2" {...language}>
                     <p className="text-sm">
                       <b>{passage.reference}</b>
                     </p>
@@ -189,7 +191,7 @@ export default async function SearchPage(props: SearchPageProps) {
               hideHeader
               items={verses.map((verse) => ({
                 title: (
-                  <div className="flex flex-col pb-2">
+                  <div className="flex flex-col pb-2" {...language}>
                     <b className="text-sm">{verse.reference}</b>
                     <p>{verse.text}</p>
                   </div>

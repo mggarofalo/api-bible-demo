@@ -153,4 +153,51 @@ describe("VerseContentSection", () => {
     expect(container).toHaveTextContent("parallel text");
     expect(container).toHaveTextContent("plain parallel");
   });
+
+  it("tags the content and its Bible name with the page's language", async () => {
+    const container = await show({
+      language: { lang: "he", dir: "rtl" },
+      verseContent: make("<p>main text</p>"),
+    });
+    const block = container.querySelector(".scripture-styles");
+    expect(block).toHaveAttribute("lang", "he");
+    expect(block).toHaveAttribute("dir", "rtl");
+  });
+
+  it("tags plain text content, but not JSON content, with the language", async () => {
+    const text = await show({
+      language: { lang: "he", dir: "rtl" },
+      verseContent: make("plain"),
+    });
+    expect(text.querySelector("pre")).toHaveAttribute("lang", "he");
+    const json = await show({
+      language: { lang: "he", dir: "rtl" },
+      verseContent: make([{ name: "para" }]),
+    });
+    expect(json.querySelector("pre")).not.toHaveAttribute("lang");
+  });
+
+  it("tags each parallel with the language of its own Bible", async () => {
+    getBibles.mockResolvedValue([
+      { id: "b1", name: "Hebrew", abbreviation: "HEB", language: { id: "heb", scriptDirection: "RTL" } },
+      { id: "b2", name: "Spanish", abbreviation: "RVR", language: { id: "spa", scriptDirection: "LTR" } },
+    ]);
+    const container = await show({
+      language: { lang: "he", dir: "rtl" },
+      verseContent: make("<p>main</p>", {
+        parallels: [
+          { bibleId: "b2", content: "<p>paralelo</p>" },
+          { bibleId: "zz", content: "<p>unknown</p>" },
+        ],
+      }),
+    });
+    const [main, spanish, unknown] = container.querySelectorAll(".scripture-styles");
+    expect(main).toHaveAttribute("lang", "he");
+    expect(spanish).toHaveAttribute("lang", "es");
+    expect(spanish).toHaveAttribute("dir", "ltr");
+    expect(unknown).not.toHaveAttribute("lang");
+    const titles = screen.getAllByRole("heading", { level: 4 });
+    expect(titles[0]).toHaveAttribute("lang", "he");
+    expect(titles[1]).toHaveAttribute("lang", "es");
+  });
 });

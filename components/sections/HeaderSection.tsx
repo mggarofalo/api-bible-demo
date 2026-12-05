@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/utils/contentLanguage";
 import { BibleBreadcrumbs, RouteHero } from "../BibleBreadcrumbs";
 import { BreadcrumbItem, Breadcrumbs } from "../Breadcrumbs";
 import { EndpointNav } from "../EndpointNav";
@@ -40,7 +41,7 @@ export const HeaderSection = ({
           <BibleBreadcrumbs fallback={<Breadcrumbs items={breadcrumbs} />} />
           {route && <RouteHero />}
           {!!bible && (
-            <p className="mt-2 text-zinc-500">
+            <p className="mt-2 text-zinc-500" {...contentLanguage(bible)}>
               {bible.name} ({bible.abbreviation})
             </p>
           )}

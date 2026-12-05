@@ -39,6 +39,17 @@ describe("HeaderSection", () => {
     expect(screen.getByText("Books").tagName).toBe("P");
   });
 
+  it("tags the Bible name with the language of the Bible", () => {
+    render(
+      <HeaderSection
+        bible={{ ...bible, language: { id: "heb", name: "Hebrew", scriptDirection: "RTL" } } as Bible}
+      />,
+    );
+    const name = screen.getByText("World English Bible (WEB)");
+    expect(name).toHaveAttribute("lang", "he");
+    expect(name).toHaveAttribute("dir", "rtl");
+  });
+
   it("shows the route for a page without a Bible when route is set", () => {
     render(<HeaderSection route title="Search" />);
     expect(screen.getByText("route hero")).toBeInTheDocument();

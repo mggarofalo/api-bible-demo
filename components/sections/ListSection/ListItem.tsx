@@ -17,7 +17,7 @@ export const ListItem = ({ title, href, info }: ListItemProps) => {
       prefetch={false}
       className="min-w-[100px] p-4 flex justify-between items-center gap-2 hover:bg-accent-soft border-line group border-b-[1px]"
     >
-      <div className="w-full flex flex-col items-center sm:items-start text-center sm:text-left">
+      <div className="w-full flex flex-col items-center sm:items-start text-center sm:text-start">
         {title}
         <p className="text-sm text-zinc-500">
           {!!info ? info : "Click to open"}

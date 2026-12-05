@@ -1,4 +1,5 @@
 import { getBibles } from "@/utils/getDemoBible";
+import { ContentLanguage, contentLanguage } from "@/utils/contentLanguage";
 import { Chapter, Section, Verse } from "@americanbible/api-bible-sdk";
 import { PrevNextLinks } from "../PrevNextLinks";
 
@@ -10,6 +11,8 @@ type VerseContentProps = {
   query?: string;
   verseContent: Verse | Chapter | Section;
   title?: string;
+  /** Language of the Bible of the page, for the content (see `contentLanguage`) */
+  language?: ContentLanguage;
 };
 
 /**
@@ -18,19 +21,31 @@ type VerseContentProps = {
  *   - `text`: shown as plain text
  *   - `json`: shown as the JSON structure
  */
-const ContentBlock = ({ content }: { content: Content }) => {
+const ContentBlock = ({
+  content,
+  language,
+}: {
+  content: Content;
+  /** Language of the Bible that the content comes from */
+  language?: ContentLanguage;
+}) => {
   //HTML content starts with a tag. Plain text does not.
   if (typeof content === "string" && /^\s*</.test(content)) {
     return (
       <div
         className="scripture-styles p-4"
+        {...language}
         dangerouslySetInnerHTML={{ __html: content }}
       />
     );
   }
 
   return (
-    <pre className="p-4 whitespace-pre-wrap break-words">
+    <pre
+      className="p-4 whitespace-pre-wrap break-words"
+      //JSON is not text in the language of the Bible
+      {...(typeof content === "string" ? language : {})}
+    >
       {typeof content === "string" ? content : JSON.stringify(content, null, 2)}
     </pre>
   );
@@ -50,17 +65,24 @@ export const VerseContentSection = async ({
   query = "",
   title = "Verses",
   verseContent,
+  language,
 }: VerseContentProps) => {
   const { previous, next, content, verseCount } = verseContent;
   //The SDK does not give a type to `parallels`, because the API adds it only on request
   const parallels =
     (verseContent as { parallels?: { bibleId: string; content?: Content }[] })
       .parallels ?? [];
-  //The names of the Bibles, to give a title to each block. The list of Bibles is in memory.
+  //The names and languages of the Bibles, to give a title to each block. The list of Bibles is in memory.
   const bibles = parallels.length ? await getBibles() : [];
+  const findBible = (bibleId: string) => bibles.find(({ id }) => id === bibleId);
   const bibleName = (bibleId: string) => {
-    const bible = bibles.find(({ id }) => id === bibleId);
+    const bible = findBible(bibleId);
     return bible ? `${bible.name} (${bible.abbreviation})` : bibleId;
+  };
+  //The language of a parallel's Bible. The page gives the language of its own Bible.
+  const parallelLanguage = (bibleId: string) => {
+    const bible = findBible(bibleId);
+    return bible ? contentLanguage(bible) : undefined;
   };
 
   return (
@@ -85,17 +107,26 @@ export const VerseContentSection = async ({
       </div>
       <div className="w-full border-b-[1px]">
         {!!parallels.length && (
-          <h4 className="px-4 pt-4 text-sm font-bold">
+          <h4
+            className="px-4 pt-4 text-sm font-bold"
+            {...language}
+          >
             {bibleName(verseContent.bibleId)}
           </h4>
         )}
-        <ContentBlock content={content} />
+        <ContentBlock content={content} language={language} />
         {parallels.map((parallel) => (
           <div key={parallel.bibleId} className="border-line border-t-[1px]">
-            <h4 className="px-4 pt-4 text-sm font-bold">
+            <h4
+              className="px-4 pt-4 text-sm font-bold"
+              {...parallelLanguage(parallel.bibleId)}
+            >
               {bibleName(parallel.bibleId)}
             </h4>
-            <ContentBlock content={parallel.content} />
+            <ContentBlock
+              content={parallel.content}
+              language={parallelLanguage(parallel.bibleId)}
+            />
           </div>
         ))}
       </div>

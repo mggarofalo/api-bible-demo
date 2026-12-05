@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -99,7 +100,7 @@ export default async function BiblesPage(props: BiblesPageProps) {
         filterLabel="Filter by name, abbreviation, language or ID"
         items={bibles.map((bible) => ({
           title: (
-            <p>
+            <p {...contentLanguage(bible)}>
               {/* The key stops a React warning. This title goes from the server to a
                   client component, and React then sees the children of <p> as a list. */}
               <span key="name" className="font-bold">

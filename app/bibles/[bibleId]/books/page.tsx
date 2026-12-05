@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -39,6 +40,7 @@ export default async function BooksListPage(props: BooksListPageProps) {
 
   //Get this bible from the list of bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
+  const language = contentLanguage(bible);
   //Fetch full list of books for the given Bible from the `/bibles/{bibleId}/books` endpoint
   const {
     data: books,
@@ -67,7 +69,9 @@ export default async function BooksListPage(props: BooksListPageProps) {
         items={books.map((book) => ({
           title: (
             <p>
-              <span className="font-bold">{book.name}</span> ({book.id})
+              <span className="font-bold" {...language}>
+                {book.name}
+              </span> ({book.id})
             </p>
           ),
           href: `/bibles/${bibleId}/books/${book.id}`,

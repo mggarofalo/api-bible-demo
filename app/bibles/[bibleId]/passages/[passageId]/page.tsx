@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -60,6 +61,7 @@ export default async function PassagePage(props: PassagePageProps) {
       <JSONSection json={body} exchange={exchange} />
 
       <VerseContentSection
+        language={contentLanguage(bible)}
         title={passage.id}
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         verseContent={passage as any}

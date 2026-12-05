@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -53,6 +54,7 @@ export default async function ChapterPage(props: ChapterPageProps) {
       <JSONSection json={body} exchange={exchange} />
 
       <VerseContentSection
+        language={contentLanguage(bible)}
         linkBase={`/bibles/${bibleId}/chapters`}
         query={toQueryString(queryParams)}
         verseContent={chapter}
