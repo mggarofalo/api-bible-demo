@@ -9,10 +9,25 @@ import { FumsPanel } from "@/components/FumsPanel";
 import { FUMS_SCRIPT_URL, FUMS_SHIM_SCRIPT } from "@/utils/fums";
 import Script from "next/script";
 
+/**
+ * UI font. `subsets` only controls which files are preloaded: next/font still serves
+ * Ubuntu's Latin Extended, Cyrillic and Greek files, which browsers download only when a
+ * page uses those characters (via `unicode-range`).
+ *
+ * Ubuntu has no Hebrew, Arabic, CJK, Indic or other scripts, so `fontFamily` below ends
+ * the stack with the generic `sans-serif` family. The browser then falls back to its
+ * default sans-serif font for each script, chosen using the `lang` attribute on Bible
+ * content (see `contentLanguage`). Without it, those characters use the browser's
+ * default font, often a serif.
+ *
+ * The `fallback` option would also do this, but it replaces next/font's metric-matched
+ * "Ubuntu Fallback" font, which prevents layout shift while Ubuntu loads.
+ */
 const ubuntu = Ubuntu({
   subsets: ["latin"],
   weight: ["300", "400", "500", "700"],
 });
+const fontFamily = `${ubuntu.style.fontFamily}, sans-serif`;
 
 export const metadata: Metadata = {
   title: "API.Bible Demo",
@@ -40,7 +55,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${ubuntu.className} min-h-full antialiased w-[100vw] `}
+      className="min-h-full antialiased w-[100vw]"
+      style={{ fontFamily }}
       suppressHydrationWarning
     >
       <head>
