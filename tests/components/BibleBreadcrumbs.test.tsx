@@ -112,13 +112,16 @@ describe("BibleBreadcrumbs", () => {
   ])("names %s at the end", (_name, path, name) => {
     renderCrumbs(`/bibles/${KJV}${path}`);
     const crumbs = screen.getByRole("navigation", { name: "Location" });
-    const last = crumbs.lastElementChild;
+    //Each crumb is an item of a list, after the separator of the item
+    const items = within(crumbs).getAllByRole("listitem");
+    const last = items.at(-1)?.lastElementChild;
 
     if (name) {
-      //The name is plain text, not a link
-      expect(last?.tagName).toBe("P");
+      //The name is plain text, not a link, and it is the current page
+      expect(last?.tagName).toBe("SPAN");
       expect(last?.textContent).toBe(name);
       expect(last?.querySelector("a")).toBeNull();
+      expect(last).toHaveAttribute("aria-current", "page");
     } else {
       //The reference picker is the last crumb: a button with no reference, and no name
       expect(last?.tagName).toBe("DIV");
@@ -134,7 +137,7 @@ describe("BibleBreadcrumbs", () => {
     renderCrumbs(`/bibles/${KJV}/sections`);
     const crumbs = screen.getByRole("navigation", { name: "Location" });
 
-    expect(crumbs.lastElementChild?.textContent).toBe("Sections");
+    expect(within(crumbs).getAllByRole("listitem").at(-1)?.textContent).toBe("Sections");
     expect(crumbs).not.toHaveTextContent("undefined");
   });
 
