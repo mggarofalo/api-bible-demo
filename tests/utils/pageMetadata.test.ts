@@ -19,4 +19,9 @@ describe("bibleMetadata", () => {
   it("titles the page of a Bible with the Bible's name", async () => {
     expect(await bibleMetadata("kjv")).toEqual({ title: "King James Version" });
   });
+
+  it.each([null, ""])("uses the Bible's name when its abbreviation is %j", async (abbreviation) => {
+    getDemoBible.mockResolvedValue({ id: "x", name: "Example Bible", abbreviation });
+    expect(await bibleMetadata("x", "Books")).toEqual({ title: "Books · Example Bible" });
+  });
 });
