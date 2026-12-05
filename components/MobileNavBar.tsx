@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, ReactNode } from "react";
+import { useEffect, useId, useRef, useState, ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, XCircle } from "lucide-react";
 
@@ -11,6 +11,8 @@ interface MobileNavbarProps {
 export const MobileNavbar = ({ children }: MobileNavbarProps) => {
   const [isOpened, setIsOpened] = useState(false);
   const pathname = usePathname();
+  const menuId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     document.body.style.overflowY = "auto";
@@ -22,13 +24,32 @@ export const MobileNavbar = ({ children }: MobileNavbarProps) => {
     setIsOpened(!isOpened);
   };
 
+  //Escape closes the open menu, and puts the focus back on the button
+  useEffect(() => {
+    if (!isOpened) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        document.body.style.overflowY = "auto";
+        setIsOpened(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpened]);
+
   return (
     <>
       {/* A button, so that the keyboard and a screen reader can use the menu */}
       <button
+        ref={buttonRef}
         type="button"
         aria-label={isOpened ? "Close the menu" : "Open the menu"}
         aria-expanded={isOpened}
+        //The menu is in the page only while it is open
+        aria-controls={isOpened ? menuId : undefined}
         onClick={handleToggle}
         className="cursor-pointer"
       >
@@ -40,6 +61,7 @@ export const MobileNavbar = ({ children }: MobileNavbarProps) => {
       </button>
       {isOpened && (
         <div
+          id={menuId}
           key={pathname}
           className="absolute z-50 w-full h-screen left-0 top-12 px-4 py-4 bg-white/95 flex flex-col gap-5 border-b-2 border-gray overflow-hidden"
         >

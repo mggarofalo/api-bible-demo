@@ -84,4 +84,30 @@ describe("MobileNavbar", () => {
     expect(screen.queryByText("menu items")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Open the menu" })).toBeInTheDocument();
   });
+
+  it("points the button at the open menu", async () => {
+    const user = userEvent.setup();
+    render(<Menu />);
+    expect(screen.getByRole("button", { name: "Open the menu" })).not.toHaveAttribute(
+      "aria-controls",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open the menu" }));
+    const id = screen.getByRole("button", { name: "Close the menu" }).getAttribute("aria-controls");
+    expect(id).toBeTruthy();
+    expect(document.getElementById(id!)).toHaveTextContent("menu items");
+  });
+
+  it("closes on Escape, unlocks scroll and gives the focus back to the button", async () => {
+    const user = userEvent.setup();
+    render(<Menu />);
+    await user.click(screen.getByRole("button", { name: "Open the menu" }));
+    await user.keyboard("{Shift}");
+    expect(screen.getByText("menu items")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByText("menu items")).toBeNull();
+    expect(document.body.style.overflowY).toBe("auto");
+    expect(screen.getByRole("button", { name: "Open the menu" })).toHaveFocus();
+  });
 });
