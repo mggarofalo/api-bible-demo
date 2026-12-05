@@ -111,6 +111,13 @@ html[data-help="collapsed"] .help-chevron {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+/*
+ * The skip link moves the focus to <main>, which takes the focus only for that (tabindex
+ * -1). A ring around the whole column would not help, so it has none.
+ */
+main[tabindex="-1"]:focus-visible {
+  outline: none;
+}
 
 html,
 body {
