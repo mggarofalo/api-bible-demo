@@ -1,6 +1,9 @@
 import { LinkButton } from "@/components/LinkButton";
 import { TextSection } from "@/components/sections/TextSection";
 import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Page Not Found" };
 
 /**
  * Generic 404 page

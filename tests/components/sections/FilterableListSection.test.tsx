@@ -58,6 +58,6 @@ describe("FilterableListSection", () => {
     );
     expect(screen.getByRole("heading", { name: "Bibles" })).toBeInTheDocument();
     await user.type(screen.getByRole("searchbox"), "kjv");
-    expect(screen.getByRole("heading", { level: 5 })).toHaveTextContent("1");
+    expect(screen.getByText("1").tagName).toBe("P");
   });
 });

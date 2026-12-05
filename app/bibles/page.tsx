@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -25,6 +27,8 @@ import { cookies } from "next/headers";
 type BiblesPageProps = {
   searchParams: Promise<PageSearchParams>;
 };
+
+export const metadata: Metadata = { title: "Bibles" };
 
 /**
  * Bibles page of the application. Shows the list of Bibles that this application can access.
@@ -100,13 +104,16 @@ export default async function BiblesPage(props: BiblesPageProps) {
         items={bibles.map((bible) => ({
           title: (
             <p>
-              {/* The key stops a React warning. This title goes from the server to a
-                  client component, and React then sees the children of <p> as a list. */}
-              <span key="name" className="font-bold">
-                {bible.name}
-              </span>{" "}
-              (
-              {bible.abbreviation})
+              {/* Inline, so that a right-to-left name does not align right in the list row */}
+              <span {...contentLanguage(bible)}>
+                {/* The key stops a React warning. This title goes from the server to a
+                    client component, and React then sees the children of <span> as a list. */}
+                <span key="name" className="font-bold">
+                  {bible.name}
+                </span>{" "}
+                (
+                {bible.abbreviation})
+              </span>
             </p>
           ),
           href: `/bibles/${bible.id}`,

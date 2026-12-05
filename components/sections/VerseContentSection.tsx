@@ -1,7 +1,8 @@
+import { formatCount } from "@/utils/format";
 import { getBibles } from "@/utils/getDemoBible";
+import { ContentLanguage, contentLanguage } from "@/utils/contentLanguage";
 import { Chapter, Section, Verse } from "@americanbible/api-bible-sdk";
-import { ArrowLeftCircle, ArrowRightCircle } from "lucide-react";
-import { LinkButton } from "../LinkButton";
+import { PrevNextLinks } from "../PrevNextLinks";
 
 type Content = Verse["content"];
 
@@ -11,6 +12,8 @@ type VerseContentProps = {
   query?: string;
   verseContent: Verse | Chapter | Section;
   title?: string;
+  /** Language of the Bible of the page, for the content (see `contentLanguage`) */
+  language?: ContentLanguage;
 };
 
 /**
@@ -19,19 +22,31 @@ type VerseContentProps = {
  *   - `text`: shown as plain text
  *   - `json`: shown as the JSON structure
  */
-const ContentBlock = ({ content }: { content: Content }) => {
+const ContentBlock = ({
+  content,
+  language,
+}: {
+  content: Content;
+  /** Language of the Bible that the content comes from */
+  language?: ContentLanguage;
+}) => {
   //HTML content starts with a tag. Plain text does not.
   if (typeof content === "string" && /^\s*</.test(content)) {
     return (
       <div
         className="scripture-styles p-4"
+        {...language}
         dangerouslySetInnerHTML={{ __html: content }}
       />
     );
   }
 
   return (
-    <pre className="p-4 whitespace-pre-wrap break-words">
+    <pre
+      className="p-4 whitespace-pre-wrap break-words"
+      //JSON is not text in the language of the Bible
+      {...(typeof content === "string" ? language : {})}
+    >
       {typeof content === "string" ? content : JSON.stringify(content, null, 2)}
     </pre>
   );
@@ -51,86 +66,71 @@ export const VerseContentSection = async ({
   query = "",
   title = "Verses",
   verseContent,
+  language,
 }: VerseContentProps) => {
   const { previous, next, content, verseCount } = verseContent;
   //The SDK does not give a type to `parallels`, because the API adds it only on request
   const parallels =
     (verseContent as { parallels?: { bibleId: string; content?: Content }[] })
       .parallels ?? [];
-  //The names of the Bibles, to give a title to each block. The list of Bibles is in memory.
+  //The names and languages of the Bibles, to give a title to each block. The list of Bibles is in memory.
   const bibles = parallels.length ? await getBibles() : [];
+  const findBible = (bibleId: string) => bibles.find(({ id }) => id === bibleId);
   const bibleName = (bibleId: string) => {
-    const bible = bibles.find(({ id }) => id === bibleId);
+    const bible = findBible(bibleId);
     return bible ? `${bible.name} (${bible.abbreviation})` : bibleId;
   };
+  //The language of a parallel's Bible (not known for a Bible that is not in the list).
+  //The page gives the language of its own Bible.
+  const parallelLanguage = (bibleId: string) =>
+    contentLanguage(findBible(bibleId) ?? {});
 
   return (
     <>
       <div className="w-full h-12" />
       <div className="flex items-end gap-3 border-line border-b-[1px] px-3 sm:px-8 sticky top-[-1px] bg-white">
-        <h3 className="folder-tab text-xl font-bold px-4 py-2">{title}</h3>
-        <h5 className="folder-tab text-lg px-4 py-2">
-          {verseCount} {verseCount === 1 ? "Verse" : "Verses"}
-        </h5>
+        <h2 className="folder-tab text-xl font-bold px-4 py-2">{title}</h2>
+        {/* A passage can come without a count */}
+        {verseCount !== undefined && (
+          <p className="folder-tab text-lg px-4 py-2">
+            {formatCount(verseCount, { one: "Verse", other: "Verses" })}
+          </p>
+        )}
         {!!linkBase && (
           <>
             <div className="grow" />
-            {!!previous?.id && (
-              <>
-                <LinkButton
-                  tab
-                  className="sm:hidden"
-                  href={`${linkBase}/${previous.id}${query}`}
-                  title=""
-                >
-                  <ArrowLeftCircle size={16} aria-hidden="true" />
-                  {/* The name of the link for a screen reader, the same as the text link */}
-                  <span className="sr-only">Previous</span>
-                </LinkButton>
-                <LinkButton
-                  tab
-                  className="hidden sm:flex"
-                  href={`${linkBase}/${previous.id}${query}`}
-                  title="Previous"
-                />
-              </>
-            )}
-            {!!next?.id && (
-              <>
-                <LinkButton
-                  tab
-                  className="sm:hidden"
-                  href={`${linkBase}/${next.id}${query}`}
-                  title=""
-                >
-                  <ArrowRightCircle size={16} aria-hidden="true" />
-                  {/* The name of the link for a screen reader, the same as the text link */}
-                  <span className="sr-only">Next</span>
-                </LinkButton>
-                <LinkButton
-                  tab
-                  className="hidden sm:flex"
-                  href={`${linkBase}/${next.id}${query}`}
-                  title="Next"
-                />
-              </>
-            )}
+            <PrevNextLinks
+              previousHref={
+                previous?.id ? `${linkBase}/${previous.id}${query}` : undefined
+              }
+              nextHref={next?.id ? `${linkBase}/${next.id}${query}` : undefined}
+            />
           </>
         )}
       </div>
       <div className="w-full border-b-[1px]">
         {!!parallels.length && (
-          <h4 className="px-4 pt-4 text-sm font-bold">
-            {bibleName(verseContent.bibleId)}
-          </h4>
+          <h3
+            className="px-4 pt-4 text-sm font-bold"
+          >
+            {/* Inline, so that a right-to-left name does not align right; the content below does */}
+            <span {...language}>{bibleName(verseContent.bibleId)}</span>
+          </h3>
         )}
-        <ContentBlock content={content} />
+        <ContentBlock content={content} language={language} />
         {parallels.map((parallel) => (
           <div key={parallel.bibleId} className="border-line border-t-[1px]">
-            <h4 className="px-4 pt-4 text-sm font-bold">
-              {bibleName(parallel.bibleId)}
-            </h4>
-            <ContentBlock content={parallel.content} />
+            <h3
+              className="px-4 pt-4 text-sm font-bold"
+            >
+              <span {...parallelLanguage(parallel.bibleId)}>
+                {bibleName(parallel.bibleId)}
+              </span>
+            </h3>
+            <ContentBlock
+              content={parallel.content}
+              language={parallelLanguage(parallel.bibleId)}
+            />
           </div>
         ))}
       </div>

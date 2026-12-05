@@ -1,3 +1,5 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -20,6 +22,12 @@ type PassagePageProps = {
   params: Promise<{ bibleId: string; passageId: string }>;
   searchParams: Promise<PageSearchParams>;
 };
+
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: PassagePageProps) {
+  const { bibleId, passageId } = await props.params;
+  return bibleMetadata(bibleId, `Passage ${passageId}`);
+}
 
 /**
  * Single passage page. Renders resulting passage verse content.
@@ -60,6 +68,7 @@ export default async function PassagePage(props: PassagePageProps) {
       <JSONSection json={body} exchange={exchange} />
 
       <VerseContentSection
+        language={contentLanguage(bible)}
         title={passage.id}
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         verseContent={passage as any}

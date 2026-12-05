@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, ReactNode } from "react";
+import { ReactNode } from "react";
 import { BiblePicker, useBibleNav } from "./BibleNav";
 import { findEndpoint, resourceDefinition } from "@/utils/apiReference";
 import { Tip } from "./EndpointNav";
@@ -61,24 +61,25 @@ export const BibleBreadcrumbs = ({ fallback }: BibleBreadcrumbsProps) => {
     name = LIST_NAMES[list ?? (id ? "" : area)];
   }
   if (name) {
+    //The name of a page at the end is the current page
     crumbs.push(
-      <p key="name" className="text-sm">
+      <span key="name" className="text-sm" aria-current="page">
         {name}
-      </p>,
+      </span>,
     );
   }
 
   return (
-    <nav
-      aria-label="Location"
-      className="flex items-center flex-wrap gap-x-1.5 gap-y-1 mb-3"
-    >
-      {crumbs.map((crumb, index) => (
-        <Fragment key={index}>
-          {index > 0 && <ChevronRight size={12} className="shrink-0" />}
-          {crumb}
-        </Fragment>
-      ))}
+    <nav aria-label="Location" className="mb-3">
+      <ol className="flex items-center flex-wrap gap-x-1.5 gap-y-1">
+        {crumbs.map((crumb, index) => (
+          <li key={index} className="flex items-center gap-x-1.5">
+            {/* Decorative: lucide icons are hidden from screen readers */}
+            {index > 0 && <ChevronRight size={12} className="shrink-0" />}
+            {crumb}
+          </li>
+        ))}
+      </ol>
     </nav>
   );
 };
@@ -95,7 +96,7 @@ const ID_NAMES: Record<string, string> = {
 
 /**
  * Shows the route of the API endpoint that the current page calls, as the main heading
- * of the page. The routes of this application agree with the routes of the API, so the
+ * (the h1) of the page. The routes of this application agree with the routes of the API, so the
  * route comes from the URL of the page.
  *
  * Each word and each ID in the route has a dotted line below it. Move the pointer onto
@@ -115,7 +116,7 @@ export const RouteHero = () => {
     "break-all cursor-help outline-none border-b-[1px] border-dotted border-current";
 
   return (
-    <h3
+    <h1
       aria-label={`GET ${pathname}`}
       className="flex flex-wrap items-baseline font-mono text-base sm:text-lg font-bold"
     >
@@ -149,6 +150,6 @@ export const RouteHero = () => {
           </span>
         );
       })}
-    </h3>
+    </h1>
   );
 };

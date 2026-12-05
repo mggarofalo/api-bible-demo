@@ -1,3 +1,4 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -9,6 +10,12 @@ export const dynamic = "force-static";
 type BiblePageProps = {
   params: Promise<{ bibleId: string }>;
 };
+
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: BiblePageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId);
+}
 
 /**
  * Single Bible page. Renders resulting Bible content as JSON.

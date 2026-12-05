@@ -1,5 +1,8 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
+import { formatNumber, formatNumberRange, pluralForm } from "@/utils/format";
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Code } from "@/components/InfoText";
-import { LinkButton } from "@/components/LinkButton";
+import { PrevNextLinks } from "@/components/PrevNextLinks";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -18,15 +21,23 @@ import {
   toQueryString,
 } from "@/utils/queryParams";
 import { SearchParams } from "@americanbible/api-bible-sdk";
-import { ArrowLeftCircle, ArrowRightCircle, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 type SearchPageProps = {
   params: Promise<{ bibleId: string }>;
   searchParams: Promise<PageSearchParams>;
 };
 
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: SearchPageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId, "Search");
+}
+
 //Example queries, shown as buttons
 const EXAMPLES = ["Aaron", "l?ve", "wo*d", "John 3:16-19"];
+
+const RESULT = { one: "Result", other: "Results" };
 
 /**
  * Search page. Searches the Bible for the `query` in the URL of the page, and lists the results.
@@ -77,6 +88,7 @@ export default async function SearchPage(props: SearchPageProps) {
 
   //Get this bible from the list of bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
+  const language = contentLanguage(bible);
   //Execute a search with the given query using the `/bibles/{bibleId}/search?query={query}` endpoint.
   //The API does not accept a search without a query.
   const search = query
@@ -131,15 +143,16 @@ export default async function SearchPage(props: SearchPageProps) {
               </p>
               {passages.length ? (
                 <p>
-                  Results: <b>{passages.length}</b>.
+                  {pluralForm(passages.length, RESULT)}:{" "}
+                  <b>{formatNumber(passages.length)}</b>.
                 </p>
               ) : verses.length ? (
                 <p>
-                  Results{" "}
+                  {pluralForm(total, RESULT)}{" "}
                   <b>
-                    {offset + 1}-{Math.min(total, offset + limit)}
+                    {formatNumberRange(offset + 1, Math.min(total, offset + limit))}
                   </b>{" "}
-                  of <b>{total}</b>.
+                  of <b>{formatNumber(total)}</b>.
                 </p>
               ) : (
                 <p>No results.</p>
@@ -147,42 +160,18 @@ export default async function SearchPage(props: SearchPageProps) {
             </div>
 
             <div className="grow" />
-            {start > 0 && !passages.length && (
-              <>
-                <LinkButton
-                  tab
-                  className="sm:hidden"
-                  href={offsetHref(Math.max(0, start - limit))}
-                  title=""
-                >
-                  <ArrowLeftCircle size={16} />
-                </LinkButton>
-                <LinkButton
-                  tab
-                  className="hidden sm:flex"
-                  href={offsetHref(Math.max(0, start - limit))}
-                  title="Previous"
-                />
-              </>
-            )}
-            {offset + verses.length < total && (
-              <>
-                <LinkButton
-                  tab
-                  className="sm:hidden"
-                  href={offsetHref(start + limit)}
-                  title=""
-                >
-                  <ArrowRightCircle size={16} />
-                </LinkButton>
-                <LinkButton
-                  tab
-                  className="hidden sm:flex"
-                  href={offsetHref(start + limit)}
-                  title="Next"
-                />
-              </>
-            )}
+            <PrevNextLinks
+              previousHref={
+                start > 0 && !passages.length
+                  ? offsetHref(Math.max(0, start - limit))
+                  : undefined
+              }
+              nextHref={
+                offset + verses.length < total
+                  ? offsetHref(start + limit)
+                  : undefined
+              }
+            />
           </div>
           <div className="flex border-b-[1px]">
             <Spacer />
@@ -193,12 +182,15 @@ export default async function SearchPage(props: SearchPageProps) {
               hideHeader
               items={passages.map((passage) => ({
                 title: (
+                  //The reference is inline, so it stays at the start of the English list row.
+                  //The scripture below is a block in its own direction.
                   <div className="flex flex-col pb-2">
                     <p className="text-sm">
-                      <b>{passage.reference}</b>
+                      <b {...language}>{passage.reference}</b>
                     </p>
                     <div
                       className="scripture-styles"
+                      {...language}
                       dangerouslySetInnerHTML={{ __html: passage.content ?? "" }}
                     />
                   </div>
@@ -214,8 +206,10 @@ export default async function SearchPage(props: SearchPageProps) {
               items={verses.map((verse) => ({
                 title: (
                   <div className="flex flex-col pb-2">
-                    <b className="text-sm">{verse.reference}</b>
-                    <p>{verse.text}</p>
+                    <p className="text-sm">
+                      <b {...language}>{verse.reference}</b>
+                    </p>
+                    <p {...language}>{verse.text}</p>
                   </div>
                 ),
                 info: verse.id,

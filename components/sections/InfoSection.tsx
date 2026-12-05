@@ -80,19 +80,22 @@ export const InfoSection = ({
   return (
     <div className="w-full px-4 py-3 border-line border-b-[1px]">
       <div className="rounded-md bg-accent-soft border-accent/25 border-[1px]">
-        <button
-          type="button"
-          aria-expanded={!collapsed}
-          onClick={onToggle}
-          className="w-full flex items-center gap-2 px-4 py-2 text-left cursor-pointer rounded-md hover:bg-accent/10"
-        >
-          <BookOpenText size={16} className="shrink-0 mr-2 text-accent" />
-          <h5 className="grow font-bold">{heading}</h5>
-          <ChevronRight
-            size={16}
-            className="help-chevron shrink-0 rotate-90 transition-transform"
-          />
-        </button>
+        {/* The heading holds the button (the disclosure pattern): a heading in a button is not valid HTML, and its role is lost */}
+        <h2>
+          <button
+            type="button"
+            aria-expanded={!collapsed}
+            onClick={onToggle}
+            className="w-full flex items-center gap-2 px-4 py-2 text-left cursor-pointer rounded-md hover:bg-accent/10"
+          >
+            <BookOpenText size={16} className="shrink-0 mr-2 text-accent" />
+            <span className="grow font-bold">{heading}</span>
+            <ChevronRight
+              size={16}
+              className="help-chevron shrink-0 rotate-90 transition-transform"
+            />
+          </button>
+        </h2>
         <div className="help-body pl-[48px] pr-4 pb-4 flex flex-col gap-1">
           {!!url && (
             <div className="w-full flex gap-2 overflow-hidden">
@@ -112,6 +115,11 @@ export const InfoSection = ({
                   )}
                 </button>
               </div>
+              {/* A screen reader may not read the new name of the button, so a live region says it.
+                  The region is always in the page, so the reader notices when its text appears. */}
+              <span role="status" className="sr-only">
+                {copied ? "Copied the URL" : ""}
+              </span>
               <code className="mb-2 font-bold text-zinc-600 break-all">
                 {url}
               </code>

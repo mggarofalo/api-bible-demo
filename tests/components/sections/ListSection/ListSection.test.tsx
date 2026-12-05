@@ -10,8 +10,8 @@ const items = [
 describe("ListSection", () => {
   it("renders a link for each item, with the default title and count", () => {
     render(<ListSection items={items} />);
-    expect(screen.getByRole("heading", { name: "Results" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 5 })).toHaveTextContent("2");
+    expect(screen.getByRole("heading", { name: "Results", level: 2 })).toBeInTheDocument();
+    expect(screen.getByText("2").tagName).toBe("P");
     expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(
       ["/one", "/two"],
     );
@@ -20,8 +20,8 @@ describe("ListSection", () => {
   it("shows the info of each item and no empty message", () => {
     render(<ListSection items={items} />);
     expect(screen.getByText("second")).toBeInTheDocument();
-    //The item without info shows the default hint
-    expect(screen.getAllByText("Click to open")).toHaveLength(1);
+    //The item without info shows only its title
+    expect(screen.getByRole("link", { name: "One" })).toHaveTextContent(/^One$/);
     expect(
       screen.queryByText("This list has no items for this Bible."),
     ).not.toBeInTheDocument();
@@ -44,6 +44,6 @@ describe("ListSection", () => {
       screen.getByText("This list has no items for this Bible."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByRole("heading", { level: 5 })).toHaveTextContent("0");
+    expect(screen.getByText("0").tagName).toBe("P");
   });
 });

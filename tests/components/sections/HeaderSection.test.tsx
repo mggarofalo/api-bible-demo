@@ -24,7 +24,8 @@ describe("HeaderSection", () => {
         breadcrumbs={[{ title: "Home", href: "/" }, { title: "Bibles" }]}
       />,
     );
-    expect(screen.getByRole("heading", { name: "Bibles" })).toBeInTheDocument();
+    //The title is the h1 of a page without the route
+    expect(screen.getByRole("heading", { name: "Bibles", level: 1 })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
     expect(screen.queryByText("route hero")).toBeNull();
     expect(screen.queryByText("endpoint nav")).toBeNull();
@@ -37,6 +38,20 @@ describe("HeaderSection", () => {
     expect(screen.getByText("endpoint nav")).toBeInTheDocument();
     //With the route, the title is plain text, not a heading
     expect(screen.getByText("Books").tagName).toBe("P");
+  });
+
+  it("tags the Bible name with the language of the Bible", () => {
+    render(
+      <HeaderSection
+        bible={{ ...bible, language: { id: "heb", name: "Hebrew", scriptDirection: "RTL" } } as Bible}
+      />,
+    );
+    const name = screen.getByText("World English Bible (WEB)");
+    expect(name).toHaveAttribute("lang", "he");
+    expect(name).toHaveAttribute("dir", "rtl");
+    //Inline: the paragraph around it keeps the English UI's alignment
+    expect(name.tagName).toBe("SPAN");
+    expect(name.parentElement).not.toHaveAttribute("dir");
   });
 
   it("shows the route for a page without a Bible when route is set", () => {

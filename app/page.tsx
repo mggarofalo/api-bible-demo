@@ -54,7 +54,7 @@ export default async function HomePage() {
         }
       />
       <TextSection>
-        <h3 className="text-2xl font-bold">WELCOME.</h3>
+        <h2 className="text-2xl font-bold">WELCOME.</h2>
         <p>
           This application shows how the API operates. The URLs of its pages
           agree with the URLs of the API. Each page shows the API result and a

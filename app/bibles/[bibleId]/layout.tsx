@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/utils/contentLanguage";
 import { BibleNavProvider } from "@/components/BibleNav";
 import { BibleSidebar } from "@/components/BibleSidebar";
 import { getBibles } from "@/utils/getDemoBible";
@@ -44,6 +45,7 @@ export default async function BibleLayout({
         name: bible.name,
         abbreviation: bible.abbreviation ?? "",
         language: bible.language?.name ?? "",
+        textLanguage: contentLanguage(bible),
       }))}
     >
       <BibleSidebar />

@@ -1,3 +1,6 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
+import { formatCount } from "@/utils/format";
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -12,6 +15,12 @@ type BooksListPageProps = {
   params: Promise<{ bibleId: string }>;
   searchParams: Promise<PageSearchParams>;
 };
+
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: BooksListPageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId, "Books");
+}
 
 /**
  * Books list page. Renders the full list of books for a given Bible.
@@ -39,6 +48,7 @@ export default async function BooksListPage(props: BooksListPageProps) {
 
   //Get this bible from the list of bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
+  const language = contentLanguage(bible);
   //Fetch full list of books for the given Bible from the `/bibles/{bibleId}/books` endpoint
   const {
     data: books,
@@ -67,12 +77,16 @@ export default async function BooksListPage(props: BooksListPageProps) {
         items={books.map((book) => ({
           title: (
             <p>
-              <span className="font-bold">{book.name}</span> ({book.id})
+              <span className="font-bold" {...language}>
+                {book.name}
+              </span> ({book.id})
             </p>
           ),
           href: `/bibles/${bibleId}/books/${book.id}`,
           //The chapters are in the response only if a query parameter asks for them
-          info: book.chapters ? `${book.chapters.length} chapters` : undefined,
+          info: book.chapters
+            ? formatCount(book.chapters.length, { one: "chapter", other: "chapters" })
+            : undefined,
         }))}
       />
     </Page>

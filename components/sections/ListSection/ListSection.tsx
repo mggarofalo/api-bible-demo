@@ -1,3 +1,4 @@
+import { formatNumber } from "@/utils/format";
 import { ListItem, ListItemProps } from "./ListItem";
 
 type ListProps = {
@@ -18,12 +19,12 @@ export const ListSection = ({
     <div className="w-full flex flex-col">
       {!hideHeader && (
         <div className="flex items-end gap-3 border-line border-b-[1px] px-3 sm:px-8 pt-12">
-          <h3 className="folder-tab text-xl font-bold px-4 py-2">
+          <h2 className="folder-tab text-xl font-bold px-4 py-2">
             {title}
-          </h3>
-          <h5 className="folder-tab text-lg px-4 py-2">
-            {items.length}
-          </h5>
+          </h2>
+          <p className="folder-tab text-lg px-4 py-2">
+            {formatNumber(items.length)}
+          </p>
         </div>
       )}
       <div className="flex flex-col">

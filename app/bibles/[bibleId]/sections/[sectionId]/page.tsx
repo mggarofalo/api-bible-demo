@@ -1,3 +1,5 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -18,6 +20,12 @@ type SectionPageProps = {
   params: Promise<{ bibleId: string; sectionId: string }>;
   searchParams: Promise<PageSearchParams>;
 };
+
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: SectionPageProps) {
+  const { bibleId, sectionId } = await props.params;
+  return bibleMetadata(bibleId, `Section ${sectionId}`);
+}
 
 /**
  * Single section page. Renders resulting section verse content.
@@ -53,6 +61,7 @@ export default async function SectionPage(props: SectionPageProps) {
       <JSONSection json={body} exchange={exchange} />
 
       <VerseContentSection
+        language={contentLanguage(bible)}
         linkBase={`/bibles/${bibleId}/sections`}
         query={toQueryString(queryParams)}
         verseContent={section}

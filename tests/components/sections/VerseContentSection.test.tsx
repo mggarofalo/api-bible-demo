@@ -48,6 +48,16 @@ describe("VerseContentSection", () => {
     expect(screen.getByText("0 Verses")).toBeInTheDocument();
   });
 
+  it("groups the digits of a large verse count", async () => {
+    await show({ verseContent: make("x", { verseCount: 1234 }) });
+    expect(screen.getByText("1,234 Verses")).toBeInTheDocument();
+  });
+
+  it("shows no verse count when the API gives none", async () => {
+    await show({ verseContent: make("x", { verseCount: undefined }) });
+    expect(screen.queryByText(/^\d.* Verses?$/)).toBeNull();
+  });
+
   it("renders HTML content that starts with spaces and a line break as markup", async () => {
     const container = await show({
       verseContent: make('\n  <p class="p"><span>In the beginning</span></p>'),
@@ -129,7 +139,7 @@ describe("VerseContentSection", () => {
   it("does not load the list of Bibles without parallels", async () => {
     await show({ verseContent: make("x") });
     expect(getBibles).not.toHaveBeenCalled();
-    expect(screen.queryByRole("heading", { level: 4 })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
   });
 
   it("shows each parallel under the name of its Bible", async () => {
@@ -146,11 +156,61 @@ describe("VerseContentSection", () => {
       }),
     });
     const titles = screen
-      .getAllByRole("heading", { level: 4 })
+      .getAllByRole("heading", { level: 3 })
       .map((h) => h.textContent);
     expect(titles).toEqual(["World English Bible (WEB)", "King James (KJV)", "zz"]);
     expect(container).toHaveTextContent("main text");
     expect(container).toHaveTextContent("parallel text");
     expect(container).toHaveTextContent("plain parallel");
+  });
+
+  it("tags the content and its Bible name with the page's language", async () => {
+    const container = await show({
+      language: { lang: "he", dir: "rtl" },
+      verseContent: make("<p>main text</p>"),
+    });
+    const block = container.querySelector(".scripture-styles");
+    expect(block).toHaveAttribute("lang", "he");
+    expect(block).toHaveAttribute("dir", "rtl");
+  });
+
+  it("tags plain text content, but not JSON content, with the language", async () => {
+    const text = await show({
+      language: { lang: "he", dir: "rtl" },
+      verseContent: make("plain"),
+    });
+    expect(text.querySelector("pre")).toHaveAttribute("lang", "he");
+    const json = await show({
+      language: { lang: "he", dir: "rtl" },
+      verseContent: make([{ name: "para" }]),
+    });
+    expect(json.querySelector("pre")).not.toHaveAttribute("lang");
+  });
+
+  it("tags each parallel with the language of its own Bible", async () => {
+    getBibles.mockResolvedValue([
+      { id: "b1", name: "Hebrew", abbreviation: "HEB", language: { id: "heb", scriptDirection: "RTL" } },
+      { id: "b2", name: "Spanish", abbreviation: "RVR", language: { id: "spa", scriptDirection: "LTR" } },
+    ]);
+    const container = await show({
+      language: { lang: "he", dir: "rtl" },
+      verseContent: make("<p>main</p>", {
+        parallels: [
+          { bibleId: "b2", content: "<p>paralelo</p>" },
+          { bibleId: "zz", content: "<p>unknown</p>" },
+        ],
+      }),
+    });
+    const [main, spanish, unknown] = container.querySelectorAll(".scripture-styles");
+    expect(main).toHaveAttribute("lang", "he");
+    expect(spanish).toHaveAttribute("lang", "es");
+    expect(spanish).toHaveAttribute("dir", "ltr");
+    //A Bible that is not in the list: its language is not known, so not the page's English
+    expect(unknown).toHaveAttribute("lang", "");
+    //The names are inline in the headings, so the headings keep the English UI's alignment
+    const titles = screen.getAllByRole("heading", { level: 3 });
+    expect(titles[0]).not.toHaveAttribute("dir");
+    expect(titles[0].firstElementChild).toHaveAttribute("lang", "he");
+    expect(titles[1].firstElementChild).toHaveAttribute("lang", "es");
   });
 });

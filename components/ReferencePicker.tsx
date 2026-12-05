@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { useBibleLocation, useBibleNav } from "./BibleNav";
+import type { ContentLanguage } from "@/utils/contentLanguage";
 
 /**
  * A location in a Bible, as API.Bible IDs. An empty value means "none".
@@ -70,6 +71,8 @@ type SelectProps = {
   none?: string;
   className?: string;
   options: { id: string; label: string }[];
+  /** `lang` and `dir` of the options, when they are in the language of a Bible */
+  language?: ContentLanguage;
   disabled?: boolean;
   onChange: (value: string) => void;
 };
@@ -79,6 +82,7 @@ const Select = ({
   value,
   none,
   options,
+  language,
   disabled,
   onChange,
   className = "",
@@ -94,7 +98,7 @@ const Select = ({
     >
       {none !== undefined && <option value="">{none}</option>}
       {options.map((option) => (
-        <option key={option.id} value={option.id}>
+        <option key={option.id} value={option.id} {...language}>
           {option.label}
         </option>
       ))}
@@ -200,6 +204,7 @@ export const ReferencePanel = ({ onOpen }: ReferencePanelProps) => {
           none="Book"
           value={draft.book}
           options={books.map(({ id, name }) => ({ id, label: name }))}
+          language={nav.language}
           onChange={(book) =>
             setDraft({ book, chapter: "", verse: "", toChapter: "", toVerse: "" })
           }
@@ -340,7 +345,7 @@ export const ReferencePicker = () => {
         onClick={() => setOpenPath(open ? null : pathname)}
         className="flex items-center gap-1 text-sm font-bold cursor-pointer border-b-[1px] border-dashed border-transparent hover:border-line"
       >
-        {text || "Select a reference"}
+        {text ? <span {...nav.language}>{text}</span> : "Select a reference"}
         <ChevronsUpDown size={12} className="shrink-0 text-zinc-500" />
       </button>
 

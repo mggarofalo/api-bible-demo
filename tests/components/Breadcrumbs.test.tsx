@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { AnchorHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -71,8 +71,24 @@ describe("Breadcrumbs", () => {
     expect(container.querySelectorAll("svg")).toHaveLength(1);
   });
 
-  it("renders nothing inside when the list is empty", () => {
+  it("renders nothing, not an empty landmark, when the list is empty", () => {
     const { container } = render(<Breadcrumbs items={[]} />);
-    expect(container.querySelectorAll("a, p, svg")).toHaveLength(0);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("is a navigation landmark with a list, and marks the last item as the current page", () => {
+    render(
+      <Breadcrumbs items={[{ title: "Home", href: "/" }, { title: "Bibles", href: "/bibles" }]} />,
+    );
+    const nav = screen.getByRole("navigation", { name: "Location" });
+    const items = within(nav).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Bibles" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("marks a last item without a link as the current page", () => {
+    render(<Breadcrumbs items={[{ title: "Home", href: "/" }, { title: "Here" }]} />);
+    expect(screen.getByText("Here")).toHaveAttribute("aria-current", "page");
   });
 });

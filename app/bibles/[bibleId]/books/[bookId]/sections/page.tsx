@@ -1,3 +1,5 @@
+import { bibleMetadata } from "@/utils/pageMetadata";
+import { contentLanguage } from "@/utils/contentLanguage";
 import { Page } from "@/components/Page";
 import { HeaderSection } from "@/components/sections/HeaderSection";
 import { InfoSection } from "@/components/sections/InfoSection";
@@ -12,6 +14,12 @@ type SectionsListPageProps = {
   params: Promise<{ bibleId: string; bookId: string }>;
 };
 
+//The title of the browser tab, from the IDs of the route and the cached list of Bibles (no extra API call)
+export async function generateMetadata(props: SectionsListPageProps) {
+  const { bibleId, bookId } = await props.params;
+  return bibleMetadata(bibleId, `Sections in ${bookId}`);
+}
+
 /**
  * Sections list page. Renders the full list of sections for the given book of the Bible.
  *
@@ -24,6 +32,7 @@ export default async function BookSectionsListPage(
 
   //Get this bible from the list of bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
+  const language = contentLanguage(bible);
   //Fetch full list of sections (if they exist) for the given book from the `/bibles/{bibleId}/books/{bookId}/sections` endpoint
   const {
     data: sections,
@@ -44,7 +53,9 @@ export default async function BookSectionsListPage(
         items={sections.map((section) => ({
           title: (
             <p>
-              <span className="font-bold">{section.title}</span> ({section.id})
+              <span className="font-bold" {...language}>
+                {section.title}
+              </span> ({section.id})
             </p>
           ),
           href: `/bibles/${bibleId}/sections/${section.id}`,

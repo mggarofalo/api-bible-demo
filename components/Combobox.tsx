@@ -9,10 +9,13 @@ import {
   useRef,
   useState,
 } from "react";
+import type { ContentLanguage } from "@/utils/contentLanguage";
 
 export type ComboboxOption = {
   id: string;
   label: string;
+  /** `lang` and `dir` of the label, when it is in the language of a Bible */
+  language?: ContentLanguage;
   /** Second line of text. The filter also looks at this text. */
   detail?: string;
 };
@@ -221,12 +224,16 @@ export const Combobox = ({
               index === activeIndex ? "bg-accent text-white" : ""
             }`}
           >
-            <p className={`text-sm ${option.id === value ? "font-bold" : ""}`}>
-              {option.label}
+            <p
+              className={`text-sm ${option.id === value ? "font-bold" : ""}`}
+            >
+              {/* Inline, so that a right-to-left label does not align right in the list */}
+              <span {...option.language}>{option.label}</span>
             </p>
             {!!option.detail && (
               <p
-                className={`text-xs ${index === activeIndex ? "text-zinc-200" : "text-zinc-500"}`}
+                //On the accent colour, zinc-200 is 4.07:1 in the light theme, under the 4.5:1 of WCAG AA
+                className={`text-xs ${index === activeIndex ? "text-white" : "text-zinc-500"}`}
               >
                 {option.detail}
               </p>
