@@ -115,6 +115,11 @@ export const InfoSection = ({
                   )}
                 </button>
               </div>
+              {/* A screen reader may not read the new name of the button, so a live region says it.
+                  The region is always in the page, so the reader notices when its text appears. */}
+              <span role="status" className="sr-only">
+                {copied ? "Copied the URL" : ""}
+              </span>
               <code className="mb-2 font-bold text-zinc-600 break-all">
                 {url}
               </code>

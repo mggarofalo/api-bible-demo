@@ -127,6 +127,8 @@ describe("InfoSection", () => {
     expect(writeText).toHaveBeenCalledWith("https://rest.api.bible/v1/bibles");
     expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Copy the URL" })).toBeNull();
+    //A live region announces the copy
+    expect(screen.getByRole("status")).toHaveTextContent("Copied the URL");
   });
 
   it.each([
@@ -157,6 +159,7 @@ describe("InfoSection", () => {
 
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole("button", { name: "Copy the URL" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
   });
 });
