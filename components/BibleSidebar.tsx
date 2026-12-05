@@ -175,6 +175,7 @@ export const BibleSidebar = () => {
                       prefetch={false}
                       aria-current={currentPage(bookHref)}
                       className="grow py-2 pr-3"
+                      {...nav.language}
                     >
                       {book.name}
                     </Link>

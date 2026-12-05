@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { SELECTED_BIBLE_IDS } from "@/utils/bibleScope";
+import type { ContentLanguage } from "@/utils/contentLanguage";
 import { BibleScopeSwitch, useBibleScope } from "./BibleScope";
 import { Combobox } from "./Combobox";
 
@@ -19,7 +20,10 @@ export type NavBible = {
   id: string;
   name: string;
   abbreviation: string;
+  /** Name of the language, shown in the Bible lists */
   language: string;
+  /** `lang` and `dir` for text in the Bible's language, such as its name (see `contentLanguage`) */
+  textLanguage?: ContentLanguage;
 };
 export type NavVerse = { id: string; number: string };
 
@@ -27,6 +31,8 @@ type BibleNav = {
   bibleId: string;
   bibles: NavBible[];
   books: SidebarBook[];
+  /** `lang` and `dir` for text of the current Bible, such as book names */
+  language?: ContentLanguage;
   /** Verses of each chapter that was loaded, or "error" if the load failed */
   verses: Record<string, NavVerse[] | "error">;
   /** Gets the verses of a chapter, if they are not loaded already */
@@ -88,7 +94,14 @@ export const BibleNavProvider = ({
   );
 
   const value = useMemo(
-    () => ({ bibleId, bibles, books, verses, loadVerses }),
+    () => ({
+      bibleId,
+      bibles,
+      books,
+      language: bibles.find(({ id }) => id === bibleId)?.textLanguage,
+      verses,
+      loadVerses,
+    }),
     [bibleId, bibles, books, verses, loadVerses],
   );
 
@@ -187,6 +200,7 @@ export const BiblePicker = () => {
       options={bibles.map((bible) => ({
         id: bible.id,
         label: bible.name,
+        language: bible.textLanguage,
         detail: `${bible.abbreviation} · ${bible.language}`,
       }))}
       onSelect={(id) => router.push(`/bibles/${id}`)}

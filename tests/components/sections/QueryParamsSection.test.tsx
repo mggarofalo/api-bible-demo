@@ -30,7 +30,13 @@ const SEARCH = "/bibles/bible1/search";
 
 const bibles = [
   { id: "bible1", name: "First Bible", abbreviation: "FB", language: "English" },
-  { id: "bible2", name: "Second Bible", abbreviation: "SB", language: "Spanish" },
+  {
+    id: "bible2",
+    name: "Second Bible",
+    abbreviation: "SB",
+    language: "Spanish",
+    textLanguage: { lang: "es", dir: "ltr" as const },
+  },
   { id: "bible3", name: "Third Bible", abbreviation: "", language: "French" },
 ];
 
@@ -515,6 +521,17 @@ describe("QueryParamsSection", () => {
       expect(screen.getByTitle("bible9")).toHaveTextContent("bible9");
       expect(screen.getByRole("button", { name: "Remove Second Bible" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Remove bible9" })).toBeInTheDocument();
+    });
+
+    it("tags each Bible name with the language of its Bible", async () => {
+      const user = userEvent.setup();
+      renderSection(CHAPTER, "parallels=bible2,bible3", params());
+
+      expect(within(screen.getByTitle("bible2")).getByText("SB")).toHaveAttribute("lang", "es");
+      expect(within(screen.getByTitle("bible3")).getByText("Third Bible")).not.toHaveAttribute("lang");
+
+      await user.click(screen.getByRole("button", { name: "Bible to add: Add a Bible" }));
+      expect(within(screen.getByRole("listbox")).getByText("First Bible")).not.toHaveAttribute("lang");
     });
 
     it("removes a Bible from the list", async () => {

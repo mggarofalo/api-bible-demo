@@ -4,6 +4,7 @@ import { getEndpoint } from "@/utils/apiReference";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
+import type { ContentLanguage } from "@/utils/contentLanguage";
 import { useBibleLocation, useBibleNav } from "./BibleNav";
 
 type TipProps = {
@@ -57,10 +58,16 @@ export const EndpointNav = () => {
   const chapterNumber = location.chapterId?.split(".")[1];
   const verseNumber = location.verseId?.split(".")[2];
 
-  const rows: { name: string; links: EndpointLink[] }[] = [
+  const abbreviation = nav.bibles.find(({ id }) => id === nav.bibleId)?.abbreviation;
+  //The name of each row is in the language of the Bible, except the "Bible" fallback
+  const rows: {
+    name: string;
+    language?: ContentLanguage;
+    links: EndpointLink[];
+  }[] = [
     {
-      name:
-        nav.bibles.find(({ id }) => id === nav.bibleId)?.abbreviation || "Bible",
+      name: abbreviation || "Bible",
+      language: abbreviation ? nav.language : undefined,
       links: [
         { label: "Bible", href: base, route: "/bibles/{bibleId}" },
         { label: "Books", href: `${base}/books`, route: "/bibles/{bibleId}/books" },
@@ -72,6 +79,7 @@ export const EndpointNav = () => {
   if (book) {
     rows.push({
       name: book.name,
+      language: nav.language,
       links: [
         {
           label: "Book",
@@ -95,6 +103,7 @@ export const EndpointNav = () => {
   if (book && location.chapterId) {
     rows.push({
       name: `${book.name} ${chapterNumber}`,
+      language: nav.language,
       links: [
         {
           label: "Chapter",
@@ -118,6 +127,7 @@ export const EndpointNav = () => {
   if (book && location.verseId) {
     rows.push({
       name: `${book.name} ${chapterNumber}:${verseNumber}`,
+      language: nav.language,
       links: [
         {
           label: "Verse",
@@ -144,7 +154,9 @@ export const EndpointNav = () => {
     >
       {rows.map((row) => (
         <div key={row.name} className="contents">
-          <span className="text-zinc-500">{row.name}</span>
+          <span className="text-zinc-500" {...row.language}>
+            {row.name}
+          </span>
           <div className="flex flex-wrap gap-1.5">
             {row.links.map((link) => {
               const current = pathname === link.href;

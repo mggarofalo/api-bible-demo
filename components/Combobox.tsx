@@ -9,10 +9,13 @@ import {
   useRef,
   useState,
 } from "react";
+import type { ContentLanguage } from "@/utils/contentLanguage";
 
 export type ComboboxOption = {
   id: string;
   label: string;
+  /** `lang` and `dir` of the label, when it is in the language of a Bible */
+  language?: ContentLanguage;
   /** Second line of text. The filter also looks at this text. */
   detail?: string;
 };
@@ -221,7 +224,10 @@ export const Combobox = ({
               index === activeIndex ? "bg-accent text-white" : ""
             }`}
           >
-            <p className={`text-sm ${option.id === value ? "font-bold" : ""}`}>
+            <p
+              className={`text-sm ${option.id === value ? "font-bold" : ""}`}
+              {...option.language}
+            >
               {option.label}
             </p>
             {!!option.detail && (

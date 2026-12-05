@@ -188,7 +188,9 @@ export const QueryParamsSection = ({ params }: QueryParamsSectionProps) => {
                           title={id}
                           className="flex items-center gap-1 pl-2 pr-1 py-0.5 rounded text-sm font-bold text-accent bg-accent-soft border-accent/40 border-[1px]"
                         >
-                          {bible ? bible.abbreviation || bible.name : id}
+                          <span {...bible?.textLanguage}>
+                            {bible ? bible.abbreviation || bible.name : id}
+                          </span>
                           <button
                             type="button"
                             aria-label={`Remove ${bible?.name ?? id}`}
@@ -210,6 +212,7 @@ export const QueryParamsSection = ({ params }: QueryParamsSectionProps) => {
                         .map((bible) => ({
                           id: bible.id,
                           label: bible.name,
+                          language: bible.textLanguage,
                           detail: `${bible.abbreviation} · ${bible.language}`,
                         }))}
                       onSelect={(id) => setSelected([...selected, id])}
