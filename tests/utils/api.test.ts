@@ -6,13 +6,17 @@ import {
   ServerError,
 } from "@americanbible/api-bible-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ContentRenderingParams } from "@americanbible/api-bible-sdk";
 import {
   API_CACHE_SECONDS,
   API_MAX_AGE_SECONDS,
   client,
   isOlderThan,
   orNotFound,
+  withParallels,
 } from "@/utils/api";
+import { contentParamSpec } from "@/utils/apiParams";
+import { readQuery } from "@/utils/readQuery";
 
 //`notFound()` from Next.js only works while a page renders, so it is replaced with
 //one that throws an error the tests can recognize
@@ -151,5 +155,82 @@ describe("isOlderThan", () => {
 
   it("counts a response without a Date header as new", () => {
     expect(isOlderThan(sentAt(), 0, now)).toBe(false);
+  });
+});
+
+describe("withParallels", () => {
+  const query = readQuery(contentParamSpec, {
+    "content-type": "text",
+    parallels: "nope-01,b2-01",
+  });
+  const options: ContentRenderingParams = {
+    includeTitles: true,
+    ...query.options,
+  };
+
+  it("returns the response, options and query when the request succeeds", async () => {
+    const request = vi.fn().mockResolvedValue({ data: 1 });
+    await expect(withParallels(query, options, request)).resolves.toEqual({
+      response: { data: 1 },
+      options,
+      query,
+    });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["404", new NotFoundError("Bible not found", 404, "")],
+    ["400", new BadRequestError("Invalid Bible ID", 400, "")],
+    ["403", new AuthError("Forbidden", 403, "")],
+  ])(
+    "sends the request again without parallels when the API answers %s",
+    async (_status, error) => {
+      const request = vi
+        .fn()
+        .mockRejectedValueOnce(error)
+        .mockResolvedValueOnce({ data: 2 });
+      const result = await withParallels(query, options, request);
+
+      expect(request.mock.calls[0][0]).toBe(options);
+      expect(request.mock.calls[1][0]).toEqual({
+        includeTitles: true,
+        contentType: "text",
+      });
+      expect(result.response).toEqual({ data: 2 });
+      expect(result.options).toBe(request.mock.calls[1][0]);
+      expect(result.query.options).toEqual({ contentType: "text" });
+      expect(result.query.errors).toEqual([
+        {
+          name: "parallels",
+          value: "nope-01,b2-01",
+          message: `was refused by the API (${error.statusCode}: ${error.message}), so the request was sent again without it`,
+        },
+      ]);
+    },
+  );
+
+  it("shows the 404 page when the request without parallels fails too", async () => {
+    const error = new NotFoundError("Not Found", 404, "");
+    const request = vi.fn().mockRejectedValue(error);
+    await expect(withParallels(query, options, request)).rejects.toBe(
+      notFoundError,
+    );
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("doesn't send it again without parallels for other errors", async () => {
+    const error = new ServerError("Server Error", 500, "");
+    const request = vi.fn().mockRejectedValue(error);
+    await expect(withParallels(query, options, request)).rejects.toBe(error);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("acts as orNotFound when the request has no parallels", async () => {
+    const plain = readQuery(contentParamSpec, {});
+    const request = vi
+      .fn()
+      .mockRejectedValue(new NotFoundError("Not Found", 404, ""));
+    await expect(withParallels(plain, {}, request)).rejects.toBe(notFoundError);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 });
