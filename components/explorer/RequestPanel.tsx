@@ -8,6 +8,7 @@ import {
 } from "@/utils/apiRequest";
 import { codeColors } from "@/utils/codeColors";
 import { CodeLanguage, highlight } from "@/utils/highlight";
+import { findResponse } from "@/utils/recordedResponses";
 import { CopyButton } from "./CopyButton";
 import { EditableQuery, ParamsTable } from "./ParamsTable";
 import { QueryErrors } from "./QueryControl";
@@ -24,7 +25,10 @@ type RequestPanelProps = {
    * values in `request.options`, which are the ones sent.
    */
   query?: EditableQuery;
-  /** What the SDK returned for the request, shown in the Response tab */
+  /**
+   * What the SDK returned for the request. The Response tab shows the response as the
+   * API sent it, recorded by `client` in utils/api.ts, and falls back to this.
+   */
   response?: unknown;
   /** How the request works, with links to the guides */
   children: ReactNode;
@@ -134,11 +138,13 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
       content: <CodeBlock code={sdkSnippet(request)} language="javascript" />,
     },
   ];
-  if (response !== undefined) {
+  //The API's own response, if this render requested it, else what the SDK returned
+  const recorded = findResponse(requestUrl(request));
+  if (recorded || response !== undefined) {
     tabs.push({
       id: "response",
       label: "Response",
-      content: <ResponseView response={response} />,
+      content: <ResponseView recorded={recorded} response={response} />,
     });
   }
 

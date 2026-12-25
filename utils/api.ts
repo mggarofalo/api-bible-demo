@@ -4,6 +4,7 @@ import {
   NotFoundError,
 } from "@americanbible/api-bible-sdk";
 import { notFound } from "next/navigation";
+import { recordResponse } from "./recordedResponses";
 
 //How often Next.js refreshes a cached API response, in seconds. Next.js serves a
 //cached response until a view finds it older than this, then serves it once more
@@ -49,7 +50,15 @@ export const client = createBibleClient({
   //Make one attempt per request. By default the SDK makes up to 3 attempts on
   //rate limits and server errors, which multiplies calls when the API is busy.
   retry: { maxAttempts: 1 },
-  fetch: cachedFetch,
+  //Each response is also recorded for the page's Response tab.
+  fetch: async (input, init) => {
+    const response = await cachedFetch(input, init);
+    await recordResponse(
+      input instanceof Request ? input.url : String(input),
+      response,
+    );
+    return response;
+  },
 });
 
 /**
