@@ -1,4 +1,5 @@
 import { BibleListParams } from "@americanbible/api-bible-sdk";
+import { Metadata } from "next";
 import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
@@ -10,6 +11,8 @@ import { demoBibles } from "@/utils/demoBibles";
 import { formatCount } from "@/utils/format";
 
 export const dynamic = "force-static";
+
+export const metadata: Metadata = { title: "Bibles" };
 
 /**
  * Bibles page of the application. Provides the list of Bibles this application has access to.
