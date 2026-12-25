@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { API_CACHE_SECONDS, API_MAX_AGE_SECONDS } from "@/utils/api";
 import {
   API_BASE_URL,
   ApiRequest,
@@ -10,10 +9,10 @@ import {
 import { codeColors } from "@/utils/codeColors";
 import { CodeLanguage, highlight } from "@/utils/highlight";
 import { CopyButton } from "./CopyButton";
-import { JsonView } from "./JsonView";
 import { EditableQuery, ParamsTable } from "./ParamsTable";
 import { QueryErrors } from "./QueryControl";
 import { QueryForm } from "./QueryForm";
+import { ResponseView } from "./ResponseView";
 import { Tab, Tabs } from "./Tabs";
 
 type RequestPanelProps = {
@@ -139,14 +138,7 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
     tabs.push({
       id: "response",
       label: "Response",
-      content: (
-        <>
-          <p className="px-5 pt-4 text-xs text-slate-400">
-            {`Responses are cached and refreshed about every ${API_CACHE_SECONDS / 3600} hours, so this one may not be fresh from the API. On a page that hasn't been viewed lately it can be older, but never more than ${API_MAX_AGE_SECONDS / 86400} days old.`}
-          </p>
-          <JsonView value={response} />
-        </>
-      ),
+      content: <ResponseView response={response} />,
     });
   }
 
