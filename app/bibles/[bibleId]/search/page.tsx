@@ -1,3 +1,4 @@
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -41,7 +42,10 @@ export default async function SearchPage(props: SearchPageProps) {
         bible={bible}
         breadcrumbs={[
           { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
+          {
+            title: <BibleLanguage bible={bible}>{bible.name}</BibleLanguage>,
+            href: `/bibles/${bibleId}`,
+          },
           { title: "Search" },
         ]}
       />

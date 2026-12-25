@@ -1,4 +1,5 @@
 import { BibleListParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -6,6 +7,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { demoBibles } from "@/utils/demoBibles";
+import { formatCount } from "@/utils/format";
 
 export const dynamic = "force-static";
 
@@ -25,7 +27,9 @@ export default async function BiblesPage() {
     <>
       <PageHeader
         title="Available Bibles"
-        details={[`${bibles.length} Bibles`]}
+        details={[
+          formatCount(bibles.length, { one: "Bible", other: "Bibles" }),
+        ]}
         breadcrumbs={[{ title: "Bibles" }]}
       />
 
@@ -36,8 +40,10 @@ export default async function BiblesPage() {
               items={bibles.map((bible) => ({
                 title: (
                   <>
-                    <span className="font-semibold">{bible.name}</span> (
-                    {bible.abbreviation})
+                    <BibleLanguage bible={bible} className="font-semibold">
+                      {bible.name}
+                    </BibleLanguage>{" "}
+                    ({bible.abbreviation})
                   </>
                 ),
                 href: `/bibles/${bible.id}`,

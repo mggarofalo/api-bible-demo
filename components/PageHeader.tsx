@@ -1,6 +1,7 @@
 import { Bible } from "@americanbible/api-bible-sdk";
 import Link from "next/link";
 import { ReactNode } from "react";
+import { BibleLanguage } from "./BibleLanguage";
 import { BreadcrumbItem, Breadcrumbs } from "./Breadcrumbs";
 
 type PageHeaderProps = {
@@ -40,7 +41,8 @@ export const PageHeader = ({
         {bible && (
           <p className="flex flex-wrap gap-x-2 text-sm">
             <span className="font-medium">
-              {bible.name} ({bible.abbreviation})
+              <BibleLanguage bible={bible}>{bible.name}</BibleLanguage> (
+              {bible.abbreviation})
             </span>
             <Link
               href="/bibles"

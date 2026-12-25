@@ -1,10 +1,12 @@
 import { BookListParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -33,10 +35,13 @@ export default async function BooksListPage(props: BooksListPageProps) {
       <PageHeader
         title="Books"
         bible={bible}
-        details={[`${books.length} books`]}
+        details={[formatCount(books.length, { one: "book", other: "books" })]}
         breadcrumbs={[
           { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
+          {
+            title: <BibleLanguage bible={bible}>{bible.name}</BibleLanguage>,
+            href: `/bibles/${bibleId}`,
+          },
           { title: "Books" },
         ]}
       />
@@ -48,12 +53,17 @@ export default async function BooksListPage(props: BooksListPageProps) {
               items={books.map((book) => ({
                 title: (
                   <>
-                    <span className="font-semibold">{book.name}</span> (
-                    {book.id})
+                    <BibleLanguage bible={bible} className="font-semibold">
+                      {book.name}
+                    </BibleLanguage>{" "}
+                    ({book.id})
                   </>
                 ),
                 href: `/bibles/${bibleId}/books/${book.id}`,
-                info: `${book.chapters?.length ?? 0} chapters`,
+                info: formatCount(book.chapters?.length ?? 0, {
+                  one: "chapter",
+                  other: "chapters",
+                }),
               }))}
             />
           </ResultCard>

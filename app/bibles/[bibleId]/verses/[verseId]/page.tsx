@@ -1,4 +1,5 @@
 import { VerseGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -38,17 +39,20 @@ export default async function VersePage(props: VersePageProps) {
   return (
     <>
       <PageHeader
-        title={reference}
+        title={<BibleLanguage bible={bible}>{reference}</BibleLanguage>}
         bible={bible}
         details={[verse.id]}
         breadcrumbs={[
           { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
+          {
+            title: <BibleLanguage bible={bible}>{bible.name}</BibleLanguage>,
+            href: `/bibles/${bibleId}`,
+          },
           {
             title: verse.chapterId,
             href: `/bibles/${bibleId}/chapters/${verse.chapterId}`,
           },
-          { title: reference },
+          { title: <BibleLanguage bible={bible}>{reference}</BibleLanguage> },
         ]}
         actions={
           //A Bible's first verse has an empty `previous` object and its last verse an
@@ -84,7 +88,7 @@ export default async function VersePage(props: VersePageProps) {
             }
             footer={verse.copyright}
           >
-            <ScriptureContent content={verse.content} />
+            <ScriptureContent bible={bible} content={verse.content} />
           </ResultCard>
         }
         request={

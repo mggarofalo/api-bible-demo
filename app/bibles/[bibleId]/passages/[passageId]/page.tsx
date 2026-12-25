@@ -1,4 +1,5 @@
 import { PassageGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
@@ -6,6 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -38,17 +40,21 @@ export default async function PassagePage(props: PassagePageProps) {
   return (
     <>
       <PageHeader
-        title={reference}
+        title={<BibleLanguage bible={bible}>{reference}</BibleLanguage>}
         bible={bible}
         details={[
-          passage.verseCount !== undefined && `${passage.verseCount} verses`,
+          passage.verseCount !== undefined &&
+            formatCount(passage.verseCount, { one: "verse", other: "verses" }),
           passage.id,
         ]}
         breadcrumbs={[
           { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
+          {
+            title: <BibleLanguage bible={bible}>{bible.name}</BibleLanguage>,
+            href: `/bibles/${bibleId}`,
+          },
           { title: "Passages", href: `/bibles/${bibleId}/passages` },
-          { title: reference },
+          { title: <BibleLanguage bible={bible}>{reference}</BibleLanguage> },
         ]}
         actions={
           <LinkButton
@@ -68,7 +74,7 @@ export default async function PassagePage(props: PassagePageProps) {
             }
             footer={passage.copyright}
           >
-            <ScriptureContent content={passage.content} />
+            <ScriptureContent bible={bible} content={passage.content} />
           </ResultCard>
         }
         request={

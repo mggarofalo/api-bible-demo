@@ -1,3 +1,4 @@
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { DetailsList } from "@/components/DetailsList";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { FeatureList, TextBibleFeatures } from "@/components/FeatureList";
@@ -64,11 +65,11 @@ export default async function BiblePage(props: BiblePageProps) {
   return (
     <>
       <PageHeader
-        title={bible.name}
+        title={<BibleLanguage bible={bible}>{bible.name}</BibleLanguage>}
         details={[bible.abbreviation, bible.id]}
         breadcrumbs={[
           { title: "Bibles", href: "/bibles" },
-          { title: bible.name },
+          { title: <BibleLanguage bible={bible}>{bible.name}</BibleLanguage> },
         ]}
         actions={
           <>
@@ -88,8 +89,20 @@ export default async function BiblePage(props: BiblePageProps) {
             <ResultCard caption="Selected fields from data">
               <DetailsList
                 details={[
-                  { term: "Name", description: bible.name },
-                  { term: "Local name", description: bible.nameLocal },
+                  {
+                    term: "Name",
+                    description: (
+                      <BibleLanguage bible={bible}>{bible.name}</BibleLanguage>
+                    ),
+                  },
+                  {
+                    term: "Local name",
+                    description: bible.nameLocal && (
+                      <BibleLanguage bible={bible}>
+                        {bible.nameLocal}
+                      </BibleLanguage>
+                    ),
+                  },
                   { term: "Abbreviation", description: bible.abbreviation },
                   { term: "Description", description: bible.description },
                   { term: "Language", description: bible.language.name },

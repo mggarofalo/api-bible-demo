@@ -1,4 +1,5 @@
 import { SectionGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -6,6 +7,7 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -38,20 +40,24 @@ export default async function SectionPage(props: SectionPageProps) {
   return (
     <>
       <PageHeader
-        title={title}
+        title={<BibleLanguage bible={bible}>{title}</BibleLanguage>}
         bible={bible}
         details={[
-          section.verseCount !== undefined && `${section.verseCount} verses`,
+          section.verseCount !== undefined &&
+            formatCount(section.verseCount, { one: "verse", other: "verses" }),
           section.id,
         ]}
         breadcrumbs={[
           { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
+          {
+            title: <BibleLanguage bible={bible}>{bible.name}</BibleLanguage>,
+            href: `/bibles/${bibleId}`,
+          },
           {
             title: "Sections",
             href: `/bibles/${bibleId}/books/${section.bookId}/sections`,
           },
-          { title },
+          { title: <BibleLanguage bible={bible}>{title}</BibleLanguage> },
         ]}
         actions={
           <Pager
@@ -81,7 +87,7 @@ export default async function SectionPage(props: SectionPageProps) {
             }
             footer={section.copyright}
           >
-            <ScriptureContent content={section.content} />
+            <ScriptureContent bible={bible} content={section.content} />
           </ResultCard>
         }
         request={
