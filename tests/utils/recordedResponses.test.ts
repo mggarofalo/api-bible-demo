@@ -11,7 +11,8 @@ import {
 } from "@/utils/recordedResponses";
 
 //Outside a render React's `cache` keeps nothing. Here it keeps one store per test,
-//as it keeps one per request to the server while a page renders.
+//as it keeps one per request to the server while a page renders
+//(recordedResponses.server.test.ts checks that with React's own `cache`).
 const resetStore = vi.hoisted(() => ({ current: () => {} }));
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
