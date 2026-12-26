@@ -53,7 +53,7 @@ As mentioned earlier, the structure of this app is designed to mimic the API. Wh
 
 | API Endpoint                                      | Corresponding File                                                                                                                |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `/bibles`                                         | [app/bibles/page.tsx](./app/bibles/page.tsx)                                                                                      |
+| `/bibles`                                         | [app/bibles/\_components/BibleListPage.tsx](./app/bibles/_components/BibleListPage.tsx)                                           |
 | `/bibles/{bibleId}`                               | [app/bibles/[bibleId]/page.tsx](./app/bibles/[bibleId]/page.tsx)                                                                  |
 | `/bibles/{bibleId}/books`                         | [app/bibles/[bibleId]/books/page.tsx](./app/bibles/[bibleId]/books/page.tsx)                                                      |
 | `/bibles/{bibleId}/books/{bookId}`                | [app/bibles/[bibleId]/books/[bookId]/page.tsx](./app/bibles/[bibleId]/books/[bookId]/page.tsx)                                    |
