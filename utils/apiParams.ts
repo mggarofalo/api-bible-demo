@@ -49,8 +49,9 @@ export const bibleListParamSpec: QuerySpec<BibleListParams> = {
   language: {
     type: "text",
     maxLength: 3,
-    pattern: /^[A-Za-z]{3}$/,
-    patternHint: "a three-letter ISO 639-3 code, such as eng",
+    //The API's language codes are lowercase
+    pattern: /^[a-z]{3}$/,
+    patternHint: "a lowercase three-letter ISO 639-3 code, such as eng",
     example: "eng",
   },
   //The reference sets no maximum length; 100 characters is the demo's

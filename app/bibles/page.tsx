@@ -47,6 +47,7 @@ export default async function BiblesPage(props: BiblesPageProps) {
         result={
           <ResultCard>
             <ResultList
+              emptyMessage="No Bibles match these filters."
               items={bibles.map((bible) => ({
                 title: (
                   <>

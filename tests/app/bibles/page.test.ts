@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BiblesPage from "@/app/bibles/page";
+import { ResultList } from "@/components/ResultList";
 import { bibleListParamSpec } from "@/utils/apiParams";
 import { demoBibles } from "@/utils/demoBibles";
-import { panelProps } from "../panelProps";
+import { panelProps, propsOf } from "../panelProps";
 
 const listBibles = vi.hoisted(() => vi.fn());
 
@@ -59,6 +60,22 @@ describe("BiblesPage", () => {
         message: "must be at most 3 characters",
       },
     ]);
+  });
+
+  it("asks for a language code in lowercase", async () => {
+    const page = await render({ language: "ENG" });
+    expect(listBibles).toHaveBeenCalledWith({ ids: demoIds });
+    expect(panelProps(page)?.query?.errors).toMatchObject([
+      { name: "language", value: "ENG" },
+    ]);
+  });
+
+  it("says when no Bibles match the filters", async () => {
+    const page = await render({ name: "nothing" });
+    expect(propsOf(page, ResultList)).toMatchObject({
+      items: [],
+      emptyMessage: "No Bibles match these filters.",
+    });
   });
 
   it("shows the panel the reader's filters, without the demo's ids", async () => {
