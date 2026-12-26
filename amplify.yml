@@ -6,7 +6,9 @@ frontend:
         - npm ci
     build:
       commands:
-        - env | grep -e API_BIBLE_API_KEY -e SHOW_ALL_BIBLES >> ./.env.production
+        - env | grep -e API_BIBLE_API_KEY >> ./.env.production
+        #Limits the live demo to the Bibles in utils/demoBibles.ts. See the README's Local Setup.
+        - echo "DEMO_BIBLES_ONLY=true" >> ./.env.production
         - npm run build
   artifacts:
     baseDirectory: .next

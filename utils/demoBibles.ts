@@ -1,12 +1,20 @@
-const showAllBibles = process.env.SHOW_ALL_BIBLES || "false";
-if (showAllBibles !== "true" && showAllBibles !== "false") {
+const demoBiblesOnlySetting = process.env.DEMO_BIBLES_ONLY || "false";
+if (demoBiblesOnlySetting !== "true" && demoBiblesOnlySetting !== "false") {
   throw new Error(
-    `SHOW_ALL_BIBLES must be "true" or "false", but it is "${showAllBibles}"`,
+    `DEMO_BIBLES_ONLY must be "true" or "false", but it is "${demoBiblesOnlySetting}"`,
   );
 }
 
 /**
- * List of Bibles this demo app will have access to, which
+ * Whether this app is limited to the demo's Bibles, which the live demo sets with the
+ * `DEMO_BIBLES_ONLY` environment variable. Otherwise the Bibles page lets readers
+ * switch between the demo's Bibles and every Bible the API key can access, and any of
+ * those Bibles can be opened.
+ */
+export const demoBiblesOnly = demoBiblesOnlySetting === "true";
+
+/**
+ * List of Bibles this demo app shows by default, which
  * has been minimized to reduce the number of API calls made by this app.
  *
  * `hasSections` marks the Bibles that include section headings in every book.
@@ -26,12 +34,17 @@ const demoBibles: { id: string; hasSections: boolean }[] = [
 ];
 
 /**
- * The demo Bibles' IDs, which pages send as the `ids` option of the `/bibles` endpoint.
- * Setting the `SHOW_ALL_BIBLES` environment variable to `true` leaves it undefined, and
- * the endpoint then returns every Bible the API key can access.
+ * The demo Bibles' IDs, which the Bibles page sends as the `ids` option of the
+ * `/bibles` endpoint
  */
-export const demoBibleIds: string[] | undefined =
-  showAllBibles === "true" ? undefined : demoBibles.map(({ id }) => id);
+export const demoBibleIds = demoBibles.map(({ id }) => id);
+
+/**
+ * The Bibles page a Bible is chosen from: the demo's list, or the list of every Bible
+ * for a Bible that isn't one of the demo's
+ */
+export const bibleListPath = (bibleId: string) =>
+  demoBibleIds.includes(bibleId) ? "/bibles" : "/bibles/all";
 
 /**
  * Whether to link to the given Bible's sections. Only the demo Bibles are known not to

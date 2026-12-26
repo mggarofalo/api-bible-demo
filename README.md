@@ -84,7 +84,9 @@ npm run dev
 
 4. Your application should now be running on `localhost:3000`
 
-5. (optional) The app lists only the Bibles the live demo shows, which are in [demoBibles.ts](./utils/demoBibles.ts). To list every Bible your API key can access, set `SHOW_ALL_BIBLES=true` in `.env`. Restart the dev server after changing it, or rebuild and restart a production build. [getBible.ts](./utils/getBible.ts) decides which Bibles exist, so any other Bible ID shows the 404 page in both modes.
+5. (optional) The [Bibles page](./app/bibles/_components/BibleListPage.tsx) starts on the short list of Bibles in [demoBibles.ts](./utils/demoBibles.ts), which it requests with the `ids` option. Choose **All Bibles** on that page to list every Bible your API key can access instead. Any of those Bibles can be opened, and [getBible.ts](./utils/getBible.ts) shows the 404 page for any other Bible ID.
+
+6. (optional) To limit a deployment to the demo's Bibles, set `DEMO_BIBLES_ONLY=true` in its environment, then rebuild and restart. The **All Bibles** list is then removed, and every other Bible shows the 404 page, whatever URL is requested. The live demo is built this way by [amplify.yml](./amplify.yml), because its API key is shared by every visitor. If you deploy your own copy with that file and want the full list, remove the line there.
 
 ### Future Updates
 

@@ -1,6 +1,7 @@
 import { Bible } from "@americanbible/api-bible-sdk";
 import Link from "next/link";
 import { ReactNode } from "react";
+import { bibleListPath } from "@/utils/demoBibles";
 import { BreadcrumbItem, Breadcrumbs } from "./Breadcrumbs";
 
 type PageHeaderProps = {
@@ -43,7 +44,7 @@ export const PageHeader = ({
               {bible.name} ({bible.abbreviation})
             </span>
             <Link
-              href="/bibles"
+              href={bibleListPath(bible.id)}
               prefetch={false}
               className="text-blue-700 hover:underline"
             >
