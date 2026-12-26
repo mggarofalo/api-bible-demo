@@ -55,12 +55,6 @@ export function responseKey(url: string): string {
 const recorded = cache(() => new Map<string, RecordedResponse>());
 
 /**
- * The largest body recorded: the SDK's own limit, `maxResponseBytes`, by default. The
- * SDK rejects a larger response, so there's nothing for the page to show.
- */
-const MAX_RECORDED_BYTES = 10 * 1024 * 1024;
-
-/**
  * Records a response the API sent for `url`. It reads a copy of the body, so the
  * response itself can still be read, and records nothing if the body is larger than
  * `maxBytes`. The copy is read before the SDK applies its own limit, so this one
@@ -69,7 +63,7 @@ const MAX_RECORDED_BYTES = 10 * 1024 * 1024;
 export async function recordResponse(
   url: string,
   response: Response,
-  maxBytes = MAX_RECORDED_BYTES,
+  maxBytes: number,
 ): Promise<void> {
   const body = await readText(response.clone(), maxBytes);
   if (body === undefined) {

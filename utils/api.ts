@@ -45,17 +45,23 @@ const cachedFetch: typeof fetch = async (input, init) => {
   return fetch(input, { ...init, cache: "no-store" });
 };
 
+//The largest response body the SDK accepts, in bytes, which is also the SDK's default.
+//It rejects a larger one, so the Response tab doesn't record it either.
+const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
+
 export const client = createBibleClient({
   apiKey: process.env.API_BIBLE_API_KEY!,
   //Make one attempt per request. By default the SDK makes up to 3 attempts on
   //rate limits and server errors, which multiplies calls when the API is busy.
   retry: { maxAttempts: 1 },
+  maxResponseBytes: MAX_RESPONSE_BYTES,
   //Each response is also recorded for the page's Response tab.
   fetch: async (input, init) => {
     const response = await cachedFetch(input, init);
     await recordResponse(
       input instanceof Request ? input.url : String(input),
       response,
+      MAX_RESPONSE_BYTES,
     );
     return response;
   },

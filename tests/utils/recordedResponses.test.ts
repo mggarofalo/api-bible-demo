@@ -77,6 +77,7 @@ describe("recordResponse", () => {
     await recordResponse(
       url,
       apiResponse('{"data":{"id":"JHN.3"}}', 200, { "set-cookie": "x=1" }),
+      1024,
     );
     expect(findResponse(url)).toEqual({
       status: 200,
@@ -88,7 +89,7 @@ describe("recordResponse", () => {
 
   it("leaves the response's body to be read", async () => {
     const response = apiResponse('{"data":1}');
-    await recordResponse(url, response);
+    await recordResponse(url, response, 1024);
     await expect(response.json()).resolves.toEqual({ data: 1 });
   });
 
@@ -100,17 +101,17 @@ describe("recordResponse", () => {
   });
 
   it("records a body as text, whatever its characters", async () => {
-    await recordResponse(url, apiResponse('{"name":"Ἐν ἀρχῇ 起初"}'));
+    await recordResponse(url, apiResponse('{"name":"Ἐν ἀρχῇ 起初"}'), 1024);
     expect(findResponse(url)?.body).toBe('{"name":"Ἐν ἀρχῇ 起初"}');
   });
 
   it("records an empty body", async () => {
-    await recordResponse(url, new Response(null, { status: 204 }));
+    await recordResponse(url, new Response(null, { status: 204 }), 1024);
     expect(findResponse(url)).toMatchObject({ status: 204, body: "" });
   });
 
   it("finds nothing for a URL that wasn't requested", async () => {
-    await recordResponse(url, apiResponse("{}"));
+    await recordResponse(url, apiResponse("{}"), 1024);
     expect(findResponse(url.replace("a=1", "a=2"))).toBeUndefined();
   });
 });
