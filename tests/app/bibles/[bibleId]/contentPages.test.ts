@@ -1,12 +1,13 @@
-import { isValidElement, ReactNode } from "react";
-import { NotFoundError } from "@americanbible/api-bible-sdk";
+import { ReactNode } from "react";
+import { AuthError } from "@americanbible/api-bible-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PassagePage from "@/app/bibles/[bibleId]/passages/[passageId]/page";
 import SectionPage from "@/app/bibles/[bibleId]/sections/[sectionId]/page";
 import VersePage from "@/app/bibles/[bibleId]/verses/[verseId]/page";
 import { Pager } from "@/components/Pager";
+import { ParallelContent } from "@/components/ParallelContent";
 import { contentParamSpec } from "@/utils/apiParams";
-import { panelProps } from "../../panelProps";
+import { panelProps, propsOf } from "../../panelProps";
 
 const getVerse = vi.hoisted(() => vi.fn());
 const getPassage = vi.hoisted(() => vi.fn());
@@ -59,24 +60,6 @@ const pages = [
     hasPager: true,
   },
 ] as const;
-
-/**
- * The props of the Pager in a page's output
- */
-function pagerProps(node: ReactNode): Record<string, unknown> | undefined {
-  if (Array.isArray(node)) {
-    return node.map(pagerProps).find(Boolean);
-  }
-  if (!isValidElement<Record<string, unknown>>(node)) {
-    return undefined;
-  }
-  if (node.type === Pager) {
-    return node.props;
-  }
-  return Object.values(node.props)
-    .map((prop) => pagerProps(prop as ReactNode))
-    .find(Boolean);
-}
 
 describe.each(pages)("$name", (page) => {
   beforeEach(() => {
@@ -131,7 +114,12 @@ describe.each(pages)("$name", (page) => {
 
   it("shows the page without parallels the API refused, and says why", async () => {
     page.sdkCall.mockRejectedValueOnce(
-      new NotFoundError("Bible not found", 404, ""),
+      //What the API answers for an unknown or unlicensed parallel
+      new AuthError(
+        "You have specified parallel ids that you are not authorized to use",
+        403,
+        "",
+      ),
     );
     const output = await render({
       "content-type": "text",
@@ -146,6 +134,20 @@ describe.each(pages)("$name", (page) => {
     expect(panel?.query?.errors).toMatchObject([
       { name: "parallels", value: "nope-01" },
     ]);
+  });
+
+  it("shows the parallels in the response", async () => {
+    const data = {
+      id: page.id,
+      content: "<p>For God so loved the world</p>",
+      parallels: [{ bibleId: "b1-01", content: "<p>For God</p>" }],
+    };
+    page.sdkCall.mockResolvedValueOnce({ data });
+    const output = await render({ parallels: "b1-01" });
+    expect(propsOf(output, ParallelContent)).toEqual({
+      data,
+      contentType: "html",
+    });
   });
 
   it("doesn't send a value the API wouldn't accept, and says why", async () => {
@@ -174,7 +176,7 @@ describe.each(pages)("$name", (page) => {
     "keeps the reader's options on the previous and next links",
     async () => {
       const output = await render({ "content-type": "text" });
-      const pager = pagerProps(output) as {
+      const pager = propsOf(output, Pager) as {
         previous: { href: string };
         next: { href: string };
       };

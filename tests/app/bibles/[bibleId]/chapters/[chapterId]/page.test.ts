@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ChapterPage from "@/app/bibles/[bibleId]/chapters/[chapterId]/page";
+import { ParallelContent } from "@/components/ParallelContent";
 import { contentParamSpec } from "@/utils/apiParams";
-import { panelProps } from "../../../../panelProps";
+import { panelProps, propsOf } from "../../../../panelProps";
 
 const getChapter = vi.hoisted(() => vi.fn());
 
@@ -69,6 +70,20 @@ describe("ChapterPage", () => {
   it("sends the Bibles its URL names in parallels as a list", async () => {
     await render({ parallels: "b1-01,b2-01" });
     expect(sentOptions().parallels).toEqual(["b1-01", "b2-01"]);
+  });
+
+  it("shows the parallels in the response", async () => {
+    const data = {
+      id: "JHN.3",
+      content: "<p>For God so loved the world</p>",
+      parallels: [{ bibleId: "b1-01", content: "<p>For God</p>" }],
+    };
+    getChapter.mockResolvedValueOnce({ data });
+    const output = await render({ parallels: "b1-01" });
+    expect(propsOf(output, ParallelContent)).toEqual({
+      data,
+      contentType: "html",
+    });
   });
 
   it("doesn't send a value the API wouldn't accept, and says why", async () => {
