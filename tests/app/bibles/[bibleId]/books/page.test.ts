@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BooksListPage from "@/app/bibles/[bibleId]/books/page";
+import { ResultList } from "@/components/ResultList";
 import { bookListParamSpec } from "@/utils/apiParams";
-import { panelProps } from "../../../panelProps";
+import { panelProps, propsOf } from "../../../panelProps";
 
 const listBooks = vi.hoisted(() => vi.fn());
 
@@ -53,6 +54,20 @@ describe("BooksListPage", () => {
         value: "1",
         message: "must be true or false",
       },
+    ]);
+  });
+
+  it("shows a book's chapter count only when it has chapters", async () => {
+    listBooks.mockResolvedValueOnce({
+      data: [
+        { id: "GEN", name: "Genesis", chapters: [{ id: "GEN.1" }] },
+        { id: "EXO", name: "Exodus" },
+      ],
+    });
+    const list = propsOf(await render({}), ResultList);
+    expect(list?.items.map(({ info }) => info)).toEqual([
+      "1 chapters",
+      undefined,
     ]);
   });
 

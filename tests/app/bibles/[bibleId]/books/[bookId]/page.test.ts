@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BookPage from "@/app/bibles/[bibleId]/books/[bookId]/page";
+import { PageHeader } from "@/components/PageHeader";
 import { bookParamSpec } from "@/utils/apiParams";
-import { panelProps } from "../../../../panelProps";
+import { panelProps, propsOf } from "../../../../panelProps";
 
 const getBook = vi.hoisted(() => vi.fn());
 
@@ -55,6 +56,17 @@ describe("BookPage", () => {
         message: "must be true or false",
       },
     ]);
+  });
+
+  it("shows the chapter count only when the book has chapters", async () => {
+    getBook.mockResolvedValueOnce({
+      data: { id: "GEN", name: "Genesis", chapters: [{ id: "GEN.1" }] },
+    });
+    const details = async (searchParams: Record<string, string>) =>
+      propsOf(await render(searchParams), PageHeader)?.details?.filter(Boolean);
+
+    expect(await details({})).toEqual(["1 chapters", "GEN"]);
+    expect(await details({ "include-chapters": "false" })).toEqual(["GEN"]);
   });
 
   it("shows the panel the options it sent", async () => {
