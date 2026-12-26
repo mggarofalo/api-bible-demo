@@ -58,13 +58,18 @@ const recorded = cache(() => new Map<string, RecordedResponse>());
  * Records a response the API sent for `url`. It reads a copy of the body, so the
  * response itself can still be read, and records nothing if the body is larger than
  * `maxBytes`. The copy is read before the SDK applies its own limit, so this one
- * stops a large body from being read into memory.
+ * stops a large body from being read into memory: it isn't read when its
+ * `content-length` is over the limit, and reading stops at the limit otherwise.
  */
 export async function recordResponse(
   url: string,
   response: Response,
   maxBytes: number,
 ): Promise<void> {
+  //A body the API says is too large isn't read at all, as the SDK doesn't read it
+  if (Number(response.headers.get("content-length")) > maxBytes) {
+    return;
+  }
   const body = await readText(response.clone(), maxBytes);
   if (body === undefined) {
     return;

@@ -100,6 +100,14 @@ describe("recordResponse", () => {
     await expect(response.text()).resolves.toBe('{"data":"0123456789"}');
   });
 
+  it("doesn't read a body whose content-length is over the limit", async () => {
+    const response = apiResponse("{}", 200, { "content-length": "11" });
+    const clone = vi.spyOn(response, "clone");
+    await recordResponse(url, response, 10);
+    expect(clone).not.toHaveBeenCalled();
+    expect(findResponse(url)).toBeUndefined();
+  });
+
   it("records a body as text, whatever its characters", async () => {
     await recordResponse(url, apiResponse('{"name":"Ἐν ἀρχῇ 起初"}'), 1024);
     expect(findResponse(url)?.body).toBe('{"name":"Ἐν ἀρχῇ 起初"}');
