@@ -21,6 +21,11 @@ type RequestPanelProps = {
   /** The request this page made. Pages that make no request leave it out. */
   request?: ApiRequest;
   /**
+   * The request as the page sent it, when `request` shows it without some of its
+   * parameters. The Response tab finds the response by this request's URL.
+   */
+  sentRequest?: ApiRequest;
+  /**
    * The query parameters readers can change, from `readQuery`. The controls show the
    * values in `request.options`, which are the ones sent.
    */
@@ -41,6 +46,7 @@ type RequestPanelProps = {
 export const RequestPanel = ({
   title,
   request,
+  sentRequest,
   query,
   response,
   children,
@@ -79,7 +85,13 @@ export const RequestPanel = ({
         </div>
       </div>
 
-      {request && <RequestExamples request={request} response={response} />}
+      {request && (
+        <RequestExamples
+          request={request}
+          sentRequest={sentRequest ?? request}
+          response={response}
+        />
+      )}
     </section>
   );
 };
@@ -119,13 +131,18 @@ const RequestUrl = ({ request }: { request: ApiRequest }) => {
 
 type RequestExamplesProps = {
   request: ApiRequest;
+  sentRequest: ApiRequest;
   response?: unknown;
 };
 
 /**
  * The request as curl and as SDK code, and the response it returned
  */
-const RequestExamples = ({ request, response }: RequestExamplesProps) => {
+const RequestExamples = ({
+  request,
+  sentRequest,
+  response,
+}: RequestExamplesProps) => {
   const tabs: Tab[] = [
     {
       id: "curl",
@@ -139,7 +156,7 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
     },
   ];
   //The API's own response, if this render requested it, else what the SDK returned
-  const recorded = findResponse(requestUrl(request));
+  const recorded = findResponse(requestUrl(sentRequest));
   if (recorded || response !== undefined) {
     tabs.push({
       id: "response",

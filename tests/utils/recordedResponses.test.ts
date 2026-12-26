@@ -227,6 +227,19 @@ describe("client", () => {
     expect(findResponse(requestUrl(request))?.status).toBe(200);
   });
 
+  it("records a list of Bibles by ID under the URL the panel shows", async () => {
+    const options = { ids: ["de4e12af7f28f599-01", "de4e12af7f28f599-02"] };
+    fetch.mockResolvedValue(apiResponse('{"data":[]}'));
+    await client.bibles.list(options);
+
+    const request: ApiRequest = {
+      sdkMethod: "bibles.list",
+      path: "/bibles",
+      options,
+    };
+    expect(findResponse(requestUrl(request))?.status).toBe(200);
+  });
+
   it("records an error response, which the SDK still rejects", async () => {
     fetch.mockResolvedValue(
       apiResponse('{"statusCode":400,"message":"bad range"}', 400),

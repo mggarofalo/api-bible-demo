@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
+import { ApiRequest } from "@/utils/apiRequest";
 import { demoBibles } from "@/utils/demoBibles";
 
 //Render on every request, like the other pages. A prerendered page would be served
@@ -22,6 +23,11 @@ export default async function BiblesPage() {
   //Fetch bibles from the `/bibles` endpoint, limited to the demo's Bibles with `ids`
   const options: BibleListParams = { ids: demoBibles.map(({ id }) => id) };
   const response = await client.bibles.list(options);
+  const request: ApiRequest = {
+    sdkMethod: "bibles.list",
+    path: "/bibles",
+    options,
+  };
   const bibles = response.data;
 
   return (
@@ -54,7 +60,8 @@ export default async function BiblesPage() {
             title="List Bibles"
             //Shown without `ids`, so readers see the request they would make for their
             //own Bibles rather than the demo's long list of IDs
-            request={{ sdkMethod: "bibles.list", path: "/bibles" }}
+            request={{ ...request, options: undefined }}
+            sentRequest={request}
             response={response}
           >
             <p>
