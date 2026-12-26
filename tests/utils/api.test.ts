@@ -178,52 +178,70 @@ describe("withParallels", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    ["404", new NotFoundError("Bible not found", 404, "")],
-    ["400", new BadRequestError("Invalid Bible ID", 400, "")],
-    ["403", new AuthError("Forbidden", 403, "")],
-  ])(
-    "sends the request again without parallels when the API answers %s",
-    async (_status, error) => {
-      const request = vi
-        .fn()
-        .mockRejectedValueOnce(error)
-        .mockResolvedValueOnce({ data: 2 });
-      const result = await withParallels(query, options, request);
-
-      expect(request.mock.calls[0][0]).toBe(options);
-      expect(request.mock.calls[1][0]).toEqual({
-        includeTitles: true,
-        contentType: "text",
-      });
-      expect(result.response).toEqual({ data: 2 });
-      expect(result.options).toBe(request.mock.calls[1][0]);
-      expect(result.query.options).toEqual({ contentType: "text" });
-      expect(result.query.errors).toEqual([
-        {
-          name: "parallels",
-          value: "nope-01,b2-01",
-          message: `was refused by the API (${error.statusCode}: ${error.message}), so the request was sent again without it`,
-        },
-      ]);
-    },
+  //What the API answers for an unknown or unlicensed parallel, checked against the real API
+  const refused = new AuthError(
+    "You have specified parallel ids that you are not authorized to use",
+    403,
+    "",
   );
 
-  it("shows the 404 page when the request without parallels fails too", async () => {
-    const error = new NotFoundError("Not Found", 404, "");
-    const request = vi.fn().mockRejectedValue(error);
+  it("sends the request again without parallels when the API refuses them", async () => {
+    const request = vi
+      .fn()
+      .mockRejectedValueOnce(refused)
+      .mockResolvedValueOnce({ data: 2 });
+    const result = await withParallels(query, options, request);
+
+    expect(request.mock.calls[0][0]).toBe(options);
+    expect(request.mock.calls[1][0]).toEqual({
+      includeTitles: true,
+      contentType: "text",
+    });
+    expect(result.response).toEqual({ data: 2 });
+    expect(result.options).toBe(request.mock.calls[1][0]);
+    expect(result.query.options).toEqual({ contentType: "text" });
+    expect(result.query.errors).toEqual([
+      {
+        name: "parallels",
+        value: "nope-01,b2-01",
+        message:
+          "was refused by the API (403: You have specified parallel ids that you are not authorized to use), so the request was sent again without it",
+      },
+    ]);
+  });
+
+  it("shows the 404 page when the request without parallels isn't found", async () => {
+    const request = vi
+      .fn()
+      .mockRejectedValueOnce(refused)
+      .mockRejectedValueOnce(new NotFoundError("Not Found", 404, ""));
     await expect(withParallels(query, options, request)).rejects.toBe(
       notFoundError,
     );
     expect(request).toHaveBeenCalledTimes(2);
   });
 
-  it("doesn't send it again without parallels for other errors", async () => {
-    const error = new ServerError("Server Error", 500, "");
-    const request = vi.fn().mockRejectedValue(error);
-    await expect(withParallels(query, options, request)).rejects.toBe(error);
+  it("shows the 404 page without a second request when the chapter isn't found", async () => {
+    const request = vi
+      .fn()
+      .mockRejectedValue(new NotFoundError("Not Found", 404, ""));
+    await expect(withParallels(query, options, request)).rejects.toBe(
+      notFoundError,
+    );
     expect(request).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["a bad API key", new AuthError("Invalid API key", 403, "")],
+    ["a server error", new ServerError("Server Error", 500, "")],
+  ])(
+    "doesn't send it again without parallels for %s",
+    async (_name, error) => {
+      const request = vi.fn().mockRejectedValue(error);
+      await expect(withParallels(query, options, request)).rejects.toBe(error);
+      expect(request).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("acts as orNotFound when the request has no parallels", async () => {
     const plain = readQuery(contentParamSpec, {});

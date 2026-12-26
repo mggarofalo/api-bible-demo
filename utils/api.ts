@@ -1,5 +1,4 @@
 import {
-  ApiError,
   AuthError,
   BadRequestError,
   ContentRenderingParams,
@@ -84,12 +83,18 @@ type ParallelsResult<Options, Response> = {
 };
 
 /**
- * Like `orNotFound`, for a request that may name other Bibles in `parallels`. An unknown
- * Bible there, or one the API key can't use, fails the whole request with a 400, 403 or
- * 404, the same errors as an unknown chapter. So when a request with parallels fails
- * that way, it is made once more without them. If that one succeeds, the page shows it,
- * and the request panel says the API refused the parallels and why. If it fails too,
- * the error was about the page's own request, and `orNotFound` handles it.
+ * What the API answers when `parallels` names a Bible that doesn't exist or that the
+ * API key can't use: a 403 that fails the whole request. A bad API key is also a 403,
+ * with another message, so the message is what tells them apart.
+ */
+const PARALLELS_REFUSED =
+  "You have specified parallel ids that you are not authorized to use";
+
+/**
+ * Like `orNotFound`, for a request that may name other Bibles in `parallels`. When the
+ * API refuses the parallels, the request is made once more without them. If that one
+ * succeeds, the page shows it, and the request panel says the API refused the
+ * parallels and why.
  */
 export async function withParallels<
   Options extends ContentRenderingParams,
@@ -99,22 +104,14 @@ export async function withParallels<
   options: Options,
   request: (options: Options) => Promise<Response>,
 ): Promise<ParallelsResult<Options, Response>> {
-  const { parallels, ...withoutParallels } = options;
   try {
-    return { response: await request(options), options, query };
+    return { response: await orNotFound(request(options)), options, query };
   } catch (error) {
-    const refused =
-      error instanceof NotFoundError ||
-      error instanceof BadRequestError ||
-      error instanceof AuthError;
-    if (!parallels?.length || !refused) {
-      return {
-        response: await orNotFound(Promise.reject(error)),
-        options,
-        query,
-      };
+    if (!(error instanceof AuthError && error.message === PARALLELS_REFUSED)) {
+      throw error;
     }
 
+    const { parallels, ...withoutParallels } = options;
     const sent = withoutParallels as Options;
     const response = await orNotFound(request(sent));
     //Links from the page, such as the next chapter, leave the refused parallels out
@@ -130,17 +127,11 @@ export async function withParallels<
           ...query.errors,
           {
             name: "parallels",
-            value: parallels.join(","),
-            message: `${refusal(error)}, so the request was sent again without it`,
+            value: parallels?.join(",") ?? "",
+            message: `was refused by the API (${error.statusCode}: ${error.message}), so the request was sent again without it`,
           },
         ],
       },
     };
   }
 }
-
-/**
- * "was refused by the API (404: Bible not found)"
- */
-const refusal = (error: ApiError) =>
-  `was refused by the API (${error.statusCode}${error.message ? `: ${error.message}` : ""})`;
