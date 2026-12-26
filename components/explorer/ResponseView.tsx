@@ -1,12 +1,11 @@
 import { STATUS_CODES } from "node:http";
 import { API_CACHE_SECONDS, API_MAX_AGE_SECONDS } from "@/utils/api";
-import { toJsonLines } from "@/utils/jsonLines";
 import { parseBody, RecordedResponse, sentAt } from "@/utils/recordedResponses";
-import { fullLimits, JsonView, shortLimits } from "./JsonView";
+import { JsonView } from "./JsonView";
 
 const timeFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
-  timeStyle: "medium",
+  timeStyle: "long",
   timeZone: "UTC",
 });
 
@@ -38,16 +37,13 @@ export const ResponseView = ({ recorded, response }: ResponseViewProps) => {
   const { status, statusText, headers, body } = recorded;
   const sent = sentAt(recorded);
   const value = parseBody(recorded);
-  const isShortened =
-    value !== undefined &&
-    toJsonLines(value, shortLimits).some((line) => line.note);
 
   return (
     <div className="flex flex-col gap-3 pt-4">
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 text-xs text-slate-400">
         <span
           className={`rounded-md px-2 py-0.5 font-mono font-medium ${
-            status < 400
+            status >= 200 && status < 300
               ? "bg-green-400 text-green-950"
               : "bg-amber-300 text-amber-950"
           }`}
@@ -60,7 +56,7 @@ export const ResponseView = ({ recorded, response }: ResponseViewProps) => {
             <>
               Fetched from the API at{" "}
               <time dateTime={sent.toISOString()}>
-                {timeFormat.format(sent)} UTC
+                {timeFormat.format(sent)}
               </time>
               .
             </>
@@ -91,26 +87,23 @@ export const ResponseView = ({ recorded, response }: ResponseViewProps) => {
       )}
 
       {value === undefined ? (
-        <pre className="p-5 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap wrap-anywhere">
-          {body}
-        </pre>
+        <BodyText body={body} />
       ) : (
         <div>
-          {/* Works without JavaScript. The whole body is sent with the page, open or
-              closed, and the shortened view is hidden while it is open. */}
-          {isShortened && (
-            <details className="group peer border-t border-slate-800">
-              <summary className="min-h-11 cursor-pointer px-5 py-3 text-[0.8125rem] font-medium text-blue-300 hover:text-blue-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                <span className="group-open:hidden">
-                  Show the whole response
-                </span>
-                <span className="hidden group-open:inline">
-                  Show it shortened
-                </span>
-              </summary>
-              <JsonView value={value} limits={fullLimits} />
-            </details>
-          )}
+          {/* Works without JavaScript. The body is sent with the page as plain text,
+              about the size the API sent, and the formatted view is hidden while it
+              is open. */}
+          <details className="group peer border-t border-slate-800">
+            <summary className="min-h-11 cursor-pointer px-5 py-3 text-[0.8125rem] font-medium text-blue-300 hover:text-blue-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
+              <span className="group-open:hidden">
+                Show the whole response as sent
+              </span>
+              <span className="hidden group-open:inline">
+                Show it formatted
+              </span>
+            </summary>
+            <BodyText body={body} />
+          </details>
           <div className="peer-open:hidden">
             <JsonView value={value} />
           </div>
@@ -119,3 +112,12 @@ export const ResponseView = ({ recorded, response }: ResponseViewProps) => {
     </div>
   );
 };
+
+/**
+ * A response's body as plain text, exactly as the API sent it
+ */
+const BodyText = ({ body }: { body: string }) => (
+  <pre className="p-5 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap wrap-anywhere">
+    {body}
+  </pre>
+);
