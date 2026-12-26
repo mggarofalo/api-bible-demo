@@ -68,9 +68,7 @@ describe("ParallelContent", () => {
     const shown = await cards({
       parallels: [null, { content: "x" }, { bibleId: "b2", content: "y" }],
     });
-    expect(shown.map((card) => card.props.label)).toEqual([
-      "Parallel from b2",
-    ]);
+    expect(shown.map((card) => card.props.label)).toEqual(["Parallel from b2"]);
     expect(renderToStaticMarkup(shown[0].props.caption)).toContain(
       "data.parallels[2].content",
     );

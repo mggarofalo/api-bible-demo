@@ -210,6 +210,20 @@ describe("withParallels", () => {
     ]);
   });
 
+  it("still knows the refusal if the API words it a little differently", async () => {
+    const reworded = new AuthError(
+      "Parallel IDs not authorized: nope-01.",
+      403,
+      "",
+    );
+    const request = vi
+      .fn()
+      .mockRejectedValueOnce(reworded)
+      .mockResolvedValueOnce({ data: 2 });
+    const result = await withParallels(query, options, request);
+    expect(result.response).toEqual({ data: 2 });
+  });
+
   it("shows the 404 page when the request without parallels isn't found", async () => {
     const request = vi
       .fn()
@@ -234,14 +248,11 @@ describe("withParallels", () => {
   it.each([
     ["a bad API key", new AuthError("Invalid API key", 403, "")],
     ["a server error", new ServerError("Server Error", 500, "")],
-  ])(
-    "doesn't send it again without parallels for %s",
-    async (_name, error) => {
-      const request = vi.fn().mockRejectedValue(error);
-      await expect(withParallels(query, options, request)).rejects.toBe(error);
-      expect(request).toHaveBeenCalledTimes(1);
-    },
-  );
+  ])("doesn't send it again without parallels for %s", async (_name, error) => {
+    const request = vi.fn().mockRejectedValue(error);
+    await expect(withParallels(query, options, request)).rejects.toBe(error);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
 
   it("acts as orNotFound when the request has no parallels", async () => {
     const plain = readQuery(contentParamSpec, {});

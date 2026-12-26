@@ -83,12 +83,13 @@ type ParallelsResult<Options, Response> = {
 };
 
 /**
- * What the API answers when `parallels` names a Bible that doesn't exist or that the
- * API key can't use: a 403 that fails the whole request. A bad API key is also a 403,
- * with another message, so the message is what tells them apart.
+ * Whether `error` is the API refusing the Bibles named in `parallels`: one that doesn't
+ * exist, or that the API key can't use. The API fails the whole request with a 403,
+ * "You have specified parallel ids that you are not authorized to use". A bad API key
+ * is also a 403, with another message, so the message is what tells them apart.
  */
-const PARALLELS_REFUSED =
-  "You have specified parallel ids that you are not authorized to use";
+const isParallelsRefusal = (error: unknown): error is AuthError =>
+  error instanceof AuthError && /parallel ids/i.test(error.message);
 
 /**
  * Like `orNotFound`, for a request that may name other Bibles in `parallels`. When the
@@ -107,7 +108,7 @@ export async function withParallels<
   try {
     return { response: await orNotFound(request(options)), options, query };
   } catch (error) {
-    if (!(error instanceof AuthError && error.message === PARALLELS_REFUSED)) {
+    if (!isParallelsRefusal(error)) {
       throw error;
     }
 
